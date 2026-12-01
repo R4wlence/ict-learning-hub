@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - CTU Main ICT Learning Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="dashboard-page">
+
+  <div class="navbar">
+    <div class="brand">CTU MAIN ICT LEARNING HUB</div>
+    <div>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="materials.html">Learning Materials</a>
+      <a href="quizzes.html">Quizzes</a>
+      <a href="notes.html">My Notes</a>
+      <a href="messages.html">Messages</a>
+      <a href="profile.html">My Profile</a>
+      <button id="logoutBtn" class="btn-danger" style="margin-left: 16px;">Log Out</button>
+    </div>
+  </div>
+
+  <main class="container dashboard-container">
+    <div id="alertBox" class="alert"></div>
+
+    <!-- ADMIN ONLY: Announcement Management -->
+    <div id="adminAnnouncementPanel" class="dashboard-admin-panel" style="display: none;">
+      <div class="card">
+        <h2 id="announcementFormTitle">Admin: Post New Announcement</h2>
+        <p class="subtitle">Publish hub updates or year-level notices for ICT students.</p>
+
+        <form id="announcementForm">
+          <input type="hidden" id="editAnnouncementId">
+
+          <div class="toolbar">
+            <div class="form-group" style="flex: 2; min-width: 220px;">
+              <label for="announcementTitle">Announcement Title</label>
+              <input type="text" id="announcementTitle" required placeholder="New 2nd Year Networking Modules Uploaded">
+            </div>
+
+            <div class="form-group" style="flex: 1; min-width: 180px;">
+              <label for="announcementTargetYear">Target Audience</label>
+              <select id="announcementTargetYear">
+                <option value="">All Year Levels</option>
+                <option value="FIRST_YEAR">First Year Only</option>
+                <option value="SECOND_YEAR">Second Year Only</option>
+                <option value="THIRD_YEAR">Third Year Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="announcementContent">Message Content</label>
+            <textarea id="announcementContent" rows="3" required placeholder="Write the announcement details..."></textarea>
+          </div>
+
+          <div class="btn-group" style="margin-bottom: 14px;">
+            <label class="checkbox-row" style="margin-bottom: 0; margin-right: 16px;">
+              <input type="checkbox" id="announcementPinned">
+              <span>Pin to top</span>
+            </label>
+
+            <label class="checkbox-row" style="margin-bottom: 0;">
+              <input type="checkbox" id="announcementActive" checked>
+              <span>Active (visible to students)</span>
+            </label>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn-small">Save Announcement</button>
+            <button type="button" id="cancelAnnouncementEdit" class="btn-small btn-outline" style="display: none;">Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Admin: Manage All Announcements</h2>
+        <p class="subtitle">Edit, pin, deactivate, or delete existing announcements.</p>
+        <div id="adminAnnouncementsList">Loading announcements...</div>
+      </div>
+    </div>
+
+    <!-- WELCOME & PROGRESS SUMMARY -->
+    <section class="card dashboard-summary">
+      <div class="toolbar">
+        <div>
+          <h1 id="welcomeHeading">Welcome back!</h1>
+          <p class="subtitle" style="margin-bottom: 0;">Track your self-paced ICT progress and review materials.</p>
+        </div>
+        <span id="welcomeYearBadge" class="badge">Undergraduate</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="statSubjects" class="stat-number">0</div>
+          <div class="stat-label">Unlocked Subjects</div>
+        </div>
+
+        <div class="stat-box">
+          <div id="statMaterials" class="stat-number">0</div>
+          <div class="stat-label">Available Materials</div>
+        </div>
+
+        <div class="stat-box">
+          <div id="statCompleted" class="stat-number">0</div>
+          <div class="stat-label">Completed Lessons</div>
+        </div>
+
+        <div class="stat-box">
+          <div id="statQuizzes" class="stat-number">0</div>
+          <div class="stat-label">Quiz Attempts</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <div class="toolbar" style="margin-bottom: 6px;">
+          <strong style="font-size: 14px;">Overall Material Completion</strong>
+          <span id="completionPercentText" class="meta-text" style="margin-bottom: 0;">0 of 0 materials completed (0%)</span>
+        </div>
+        <div class="progress-track">
+          <div id="completionProgressBar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GLOBAL SEARCH BAR -->
+    <section class="card dashboard-search-card">
+      <h2>Search the Learning Hub</h2>
+      <p class="subtitle">Find subjects, lessons, quizzes, or study notes by keyword.</p>
+
+      <form id="globalSearchForm">
+        <div class="toolbar" style="margin-bottom: 0;">
+          <input type="text" id="globalSearchInput" style="flex: 1;" required placeholder="Search topics like Binary, SQL, Subnetting, Java...">
+          <button type="submit" class="btn-small">Search</button>
+        </div>
+      </form>
+
+      <div id="searchResultsContainer" style="display: none;"></div>
+    </section>
+
+    <div class="dashboard-content-grid">
+      <!-- ANNOUNCEMENTS FEED -->
+      <section class="card">
+        <h2>Announcements</h2>
+        <p class="subtitle">Latest updates and study notices for your year level.</p>
+        <div id="announcementsList">Loading announcements...</div>
+      </section>
+
+      <!-- CONTINUE LEARNING (RECENTLY ACCESSED) -->
+      <section class="card">
+        <div class="toolbar">
+          <div>
+            <h2>Continue Learning</h2>
+            <p class="subtitle" style="margin-bottom: 0;">Pick up right where you left off.</p>
+          </div>
+          <a href="materials.html" class="btn-primary btn-small">Browse All Subjects &rarr;</a>
+        </div>
+
+        <div id="recentActivityList">Loading recent activity...</div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>

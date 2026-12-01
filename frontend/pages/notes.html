@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Notes - CTU Main ICT Learning Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <div class="navbar">
+    <div class="brand">CTU MAIN ICT LEARNING HUB</div>
+    <div>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="materials.html">Learning Materials</a>
+      <a href="quizzes.html">Quizzes</a>
+      <a href="notes.html">My Notes</a>
+      <a href="messages.html">Messages</a>
+      <a href="profile.html">My Profile</a>
+      <button id="logoutBtn" class="btn-danger" style="margin-left: 16px;">Log Out</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="alertBox" class="alert"></div>
+
+    <!-- Navigation Tabs -->
+    <div class="tab-bar">
+      <button type="button" class="tab-btn active" data-tab="personal">My Personal Notes</button>
+      <button type="button" class="tab-btn" data-tab="shared">Shared Notes &amp; Discussions</button>
+      <button type="button" id="adminModerationTabBtn" class="tab-btn" data-tab="admin" style="display: none;">
+        Admin Moderation
+      </button>
+    </div>
+
+    <!-- ==========================================
+         TAB 1: PERSONAL NOTES
+         ========================================== -->
+    <div id="personalTabSection">
+      <div class="card">
+        <h2 id="personalFormTitle">Create Personal Note</h2>
+        <p class="subtitle">Keep private study reviewers and summaries visible only to you.</p>
+
+        <form id="personalNoteForm">
+          <input type="hidden" id="editPersonalNoteId">
+
+          <div class="toolbar">
+            <div class="form-group" style="flex: 2; min-width: 220px;">
+              <label for="personalNoteTitle">Note Title</label>
+              <input type="text" id="personalNoteTitle" required placeholder="Networking Subnetting Reviewer">
+            </div>
+
+            <div class="form-group" style="flex: 1; min-width: 200px;">
+              <label for="personalNoteSubject">Related Subject (Optional)</label>
+              <select id="personalNoteSubject"></select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="personalNoteContent">Note Content</label>
+            <textarea id="personalNoteContent" rows="5" required placeholder="Write your key takeaways, formulas, or code notes..."></textarea>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn-small">Save Personal Note</button>
+            <button type="button" id="cancelPersonalEdit" class="btn-small btn-outline" style="display: none;">Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <h2>My Private Reviewers</h2>
+            <p class="subtitle" style="margin-bottom: 0;">Promote any helpful personal note to share it with classmates.</p>
+          </div>
+
+          <div class="btn-group" style="margin-top: 0;">
+            <select id="personalFilterSubject"></select>
+            <select id="personalFilterYear">
+              <option value="">All Year Levels</option>
+              <option value="FIRST_YEAR">1st Year</option>
+              <option value="SECOND_YEAR">2nd Year</option>
+              <option value="THIRD_YEAR">3rd Year</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="personalNotesList">Loading personal notes...</div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         TAB 2: SHARED NOTES & DISCUSSIONS
+         ========================================== -->
+    <div id="sharedTabSection" style="display: none;">
+
+      <!-- Feed View -->
+      <div id="sharedFeedContainer">
+        <div class="card">
+          <h2 id="sharedFormTitle">Publish a Shared Study Note</h2>
+          <p class="subtitle">Share study guides and reviewers with fellow CTU ICT students.</p>
+
+          <form id="sharedNoteForm">
+            <input type="hidden" id="editSharedNoteId">
+
+            <div class="toolbar">
+              <div class="form-group" style="flex: 2; min-width: 220px;">
+                <label for="sharedNoteTitle">Title</label>
+                <input type="text" id="sharedNoteTitle" required placeholder="SQL Joins Cheat Sheet">
+              </div>
+
+              <div class="form-group" style="flex: 1; min-width: 200px;">
+                <label for="sharedNoteSubject">Related Subject (Optional)</label>
+                <select id="sharedNoteSubject"></select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="sharedNoteContent">Content</label>
+              <textarea id="sharedNoteContent" rows="5" required placeholder="Share clear explanations, examples, or study tips..."></textarea>
+            </div>
+
+            <div class="btn-group">
+              <button type="submit" class="btn-small">Publish Note</button>
+              <button type="button" id="cancelSharedEdit" class="btn-small btn-outline" style="display: none;">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div>
+              <h2>Community Shared Notes</h2>
+              <p class="subtitle" style="margin-bottom: 0;">React, comment, and collaborate on student reviewers.</p>
+            </div>
+
+            <div class="btn-group" style="margin-top: 0;">
+              <select id="sharedFilterSubject"></select>
+              <select id="sharedFilterYear">
+                <option value="">All Year Levels</option>
+                <option value="FIRST_YEAR">1st Year</option>
+                <option value="SECOND_YEAR">2nd Year</option>
+                <option value="THIRD_YEAR">3rd Year</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="sharedNotesList">Loading shared notes...</div>
+        </div>
+      </div>
+
+      <!-- Single Shared Note Discussion & Report View -->
+      <div id="sharedNoteDetailSection" class="card" style="display: none;">
+        <div class="toolbar">
+          <div>
+            <h2 id="detailNoteTitle">Shared Note</h2>
+            <p id="detailNoteMeta" class="subtitle" style="margin-bottom: 0;"></p>
+          </div>
+          <button type="button" id="closeDetailBtn" class="btn-small btn-outline">&larr; Back to Feed</button>
+        </div>
+
+        <div id="detailNoteContent" class="reader-content"></div>
+
+        <div id="detailReactionsBar" class="btn-group" style="margin-bottom: 20px;"></div>
+
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eeeeee;">
+
+        <h3>Comments &amp; Discussion</h3>
+        <div id="commentsList" style="margin: 12px 0;"></div>
+
+        <form id="commentForm" style="margin-top: 14px;">
+          <div class="form-group">
+            <label for="commentContent">Add a Comment</label>
+            <textarea id="commentContent" rows="2" required placeholder="Ask a question or add a helpful tip..."></textarea>
+          </div>
+          <button type="submit" class="btn-small">Post Comment</button>
+        </form>
+
+        <hr style="margin: 24px 0; border: 0; border-top: 1px solid #eeeeee;">
+
+        <h3>Report Inappropriate Content</h3>
+        <form id="reportForm">
+          <div class="toolbar" style="margin-bottom: 0;">
+            <input type="text" id="reportReason" style="flex: 1;" required placeholder="Describe why this note violates guidelines...">
+            <button type="submit" class="btn-small btn-danger">Submit Report</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         TAB 3: ADMIN MODERATION
+         ========================================== -->
+    <div id="adminTabSection" style="display: none;">
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <h2>Admin: Student Reports Queue</h2>
+            <p class="subtitle" style="margin-bottom: 0;">Review flagged shared notes and update report status.</p>
+          </div>
+
+          <select id="adminReportStatusFilter"></select>
+        </div>
+
+        <div id="adminReportsList">Loading reports...</div>
+      </div>
+
+      <div class="card">
+        <h2>Admin: All Shared Notes Visibility</h2>
+        <p class="subtitle">Hide or restore shared notes across all year levels.</p>
+        <div id="adminAllNotesList">Loading all shared notes...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/notes.js"></script>
+</body>
+</html>

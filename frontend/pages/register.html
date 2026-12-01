@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - CTU Main ICT Learning Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <div class="auth-box">
+    <h1>Student Registration</h1>
+    <p class="subtitle">Create your CTU Main ICT Learning Hub account.</p>
+
+    <div id="alertBox" class="alert"></div>
+
+    <form id="registerForm">
+      <div class="form-group">
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" maxlength="50" required placeholder="Juan Dela Cruz">
+      </div>
+
+      <div class="form-group">
+        <label for="studentId">Student ID</label>
+        <input type="text" id="studentId" maxlength="50" required placeholder="1234567">
+      </div>
+
+      <div class="form-group">
+        <label for="email">Personal Email</label>
+        <input type="email" id="email" maxlength="50" required placeholder="juan@gmail.com">
+      </div>
+
+      <div class="form-group">
+        <label for="yearLevel">Current Year Level</label>
+        <select id="yearLevel" required>
+          <option value="">-- Select Year Level --</option>
+          <option value="1">First Year Undergraduate</option>
+          <option value="2">Second Year Undergraduate</option>
+          <option value="3">Third Year Undergraduate</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password (8 to 72 characters)</label>
+        <input type="password" id="password" minlength="8" maxlength="72" required placeholder="Create a strong password">
+      </div>
+
+      <button type="submit">Create Account</button>
+    </form>
+
+    <div class="links">
+      <p>Already registered? <a href="../index.html">Log In</a></p>
+      <p style="margin-top: 8px;">Have a verification token? <a href="verify.html">Verify Account</a></p>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/register.js"></script>
+</body>
+</html>

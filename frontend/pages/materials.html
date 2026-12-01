@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learning Materials - CTU Main ICT Learning Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <div class="navbar">
+    <div class="brand">CTU MAIN ICT LEARNING HUB</div>
+    <div>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="materials.html">Learning Materials</a>
+      <a href="notes.html">My Notes</a>
+      <a href="messages.html">Messages</a>
+      <a href="profile.html">My Profile</a>
+      <button id="logoutBtn" class="btn-danger" style="margin-left: 16px;">Log Out</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="alertBox" class="alert"></div>
+
+    <!-- ADMIN ONLY: Add / Edit Subject & Material -->
+    <div id="adminPanel" style="display: none;">
+      <div class="card">
+        <h2 id="subjectFormTitle">Admin: Add New Subject</h2>
+        <p class="subtitle">Manage undergraduate ICT subjects by year level.</p>
+
+        <form id="subjectForm">
+          <input type="hidden" id="editSubjectId">
+
+          <div class="toolbar">
+            <div class="form-group" style="flex: 1; min-width: 160px;">
+              <label for="subjectCode">Subject Code (max 20 chars)</label>
+              <input type="text" id="subjectCode" maxlength="20" required placeholder="IT 111">
+            </div>
+
+            <div class="form-group" style="flex: 2; min-width: 220px;">
+              <label for="subjectTitle">Subject Title (max 50 chars)</label>
+              <input type="text" id="subjectTitle" maxlength="50" required placeholder="Introduction to Computing">
+            </div>
+
+            <div class="form-group" style="flex: 1; min-width: 180px;">
+              <label for="subjectYear">Year Level</label>
+              <select id="subjectYear" required>
+                <option value="FIRST_YEAR">First Year</option>
+                <option value="SECOND_YEAR">Second Year</option>
+                <option value="THIRD_YEAR">Third Year</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="subjectDesc">Description</label>
+            <textarea id="subjectDesc" rows="2" placeholder="Brief overview of the subject..."></textarea>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn-small">Save Subject</button>
+            <button type="button" id="cancelSubjectEdit" class="btn-small btn-outline" style="display: none;">Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 id="materialFormTitle">Admin: Add Learning Material</h2>
+        <p class="subtitle">Add ICT lessons, PDF modules, or video tutorial links to a subject.</p>
+
+        <form id="materialForm">
+          <input type="hidden" id="editMaterialId">
+
+          <div class="toolbar">
+            <div class="form-group" style="flex: 2; min-width: 200px;">
+              <label for="materialSubjectId">Subject</label>
+              <select id="materialSubjectId" required></select>
+            </div>
+
+            <div class="form-group" style="flex: 2; min-width: 200px;">
+              <label for="materialTitle">Material Title (max 100 chars)</label>
+              <input type="text" id="materialTitle" maxlength="100" required placeholder="Module 1: Number Systems">
+            </div>
+
+            <div class="form-group" style="flex: 1; min-width: 110px;">
+              <label for="materialOrder">Order #</label>
+              <input type="number" id="materialOrder" min="1" value="1" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="materialFileUrl">File or Video URL (max 2048 chars)</label>
+            <input type="text" id="materialFileUrl" maxlength="2048" required placeholder="https://example.com/module1.pdf or https://youtube.com/watch?v=...">
+          </div>
+
+          <div class="form-group">
+            <label for="materialContent">Lesson Content / Summary</label>
+            <textarea id="materialContent" rows="4" placeholder="Write lesson explanations and examples here..."></textarea>
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="materialAllowDownload">
+            <label for="materialAllowDownload" style="margin: 0;">Allow students to download this file</label>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn-small">Save Material</button>
+            <button type="button" id="cancelMaterialEdit" class="btn-small btn-outline" style="display: none;">Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MY BOOKMARKS SECTION -->
+    <div class="card">
+      <h2>My Bookmarked Lessons</h2>
+      <p class="subtitle">Quick access to lessons and modules you saved for review.</p>
+      <div id="bookmarksList">Loading bookmarks...</div>
+    </div>
+
+    <!-- SUBJECTS SECTION -->
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2>Available Subjects</h2>
+          <p class="subtitle" style="margin-bottom: 0;">Showing subjects unlocked for your year level.</p>
+        </div>
+
+        <div>
+          <label for="yearFilter" style="font-size: 12px;">Filter by Year Level</label>
+          <select id="yearFilter">
+            <option value="ALL">All Unlocked Years</option>
+            <option value="FIRST_YEAR">1st Year</option>
+            <option value="SECOND_YEAR">2nd Year</option>
+            <option value="THIRD_YEAR">3rd Year</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="subjectsGrid" class="grid-2">Loading subjects...</div>
+    </div>
+
+    <!-- SELECTED SUBJECT'S MATERIALS SECTION -->
+    <div id="materialsSection" class="card" style="display: none;">
+      <div class="toolbar">
+        <div>
+          <h2 id="selectedSubjectHeading">Subject Materials</h2>
+          <p id="selectedSubjectDesc" class="subtitle" style="margin-bottom: 0;"></p>
+        </div>
+        <button type="button" id="closeMaterialsBtn" class="btn-small btn-outline">Close List</button>
+      </div>
+
+      <div id="materialsList"></div>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/materials.js"></script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Quizzes - CTU Main ICT Learning Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <div class="navbar">
+    <div class="brand">CTU MAIN ICT LEARNING HUB</div>
+    <div>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="materials.html">Learning Materials</a>
+      <a href="quizzes.html">Quizzes</a>
+      <a href="notes.html">My Notes</a>
+      <a href="messages.html">Messages</a>
+      <a href="profile.html">My Profile</a>
+      <button id="logoutBtn" class="btn-danger" style="margin-left: 16px;">Log Out</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="alertBox" class="alert"></div>
+
+    <!-- ADMIN ONLY: Create / Edit Quiz Builder -->
+    <div id="adminQuizPanel" class="card" style="display: none;">
+      <h2 id="quizBuilderTitle">Admin: Create Practice Quiz</h2>
+      <p class="subtitle">Build multiple-choice practice quizzes linked to a subject or specific lesson.</p>
+
+      <form id="quizBuilderForm">
+        <input type="hidden" id="editQuizId">
+
+        <div class="toolbar">
+          <div class="form-group" style="flex: 1; min-width: 200px;">
+            <label for="quizSubjectId">Subject</label>
+            <select id="quizSubjectId" required></select>
+          </div>
+
+          <div class="form-group" style="flex: 1; min-width: 200px;">
+            <label for="quizMaterialId">Linked Lesson (Optional)</label>
+            <select id="quizMaterialId">
+              <option value="">-- None (Subject-wide Quiz) --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="form-group" style="flex: 2; min-width: 220px;">
+            <label for="quizTitleInput">Quiz Title</label>
+            <input type="text" id="quizTitleInput" required placeholder="Quiz 1: Number Systems & Binary">
+          </div>
+
+          <div class="form-group" style="flex: 1; min-width: 140px;">
+            <label for="quizPassingInput">Passing Score (%)</label>
+            <input type="number" id="quizPassingInput" min="1" max="100" value="75" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="quizDescInput">Description</label>
+          <textarea id="quizDescInput" rows="2" placeholder="Instructions or topics covered in this practice quiz..."></textarea>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="quizPublished" checked>
+          <label for="quizPublished" style="margin: 0;">Published (visible to students)</label>
+        </div>
+
+        <div id="questionsBuilderContainer"></div>
+
+        <div class="btn-group">
+          <button type="button" id="addQuestionBtn" class="btn-small btn-outline">+ Add Question</button>
+          <button type="submit" class="btn-small">Save Quiz</button>
+          <button type="button" id="cancelQuizEdit" class="btn-small btn-outline" style="display: none;">Cancel Edit</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 1. QUIZ BROWSER SECTION -->
+    <div id="quizBrowserSection" class="card">
+      <div class="toolbar">
+        <div>
+          <h2>Practice Quizzes</h2>
+          <p class="subtitle" style="margin-bottom: 0;">Test your knowledge with instant scoring and unlimited retakes.</p>
+        </div>
+
+        <div class="btn-group" style="margin-top: 0;">
+          <div>
+            <label for="filterSubjectSelect" style="font-size: 12px;">Subject</label>
+            <select id="filterSubjectSelect"></select>
+          </div>
+
+          <div>
+            <label for="filterMaterialSelect" style="font-size: 12px;">Lesson Filter</label>
+            <select id="filterMaterialSelect">
+              <option value="ALL">All Quizzes in Subject</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="quizListContainer">Loading quizzes...</div>
+    </div>
+
+    <!-- 2. TAKE QUIZ SECTION -->
+    <div id="quizTakeSection" class="card" style="display: none;">
+      <div class="toolbar">
+        <div>
+          <span id="takeQuizMeta" class="badge">Practice Quiz</span>
+          <h2 id="takeQuizTitle" style="margin-top: 8px;">Quiz Title</h2>
+          <p id="takeQuizDesc" class="subtitle" style="margin-bottom: 0;"></p>
+        </div>
+
+        <button type="button" id="cancelQuizBtn" class="btn-small btn-outline">&larr; Back to Quizzes</button>
+      </div>
+
+      <form id="quizAttemptForm">
+        <div id="takeQuizQuestions"></div>
+
+        <div class="btn-group" style="margin-top: 20px;">
+          <button type="submit" class="btn-small btn-success">Submit Answers</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 3. QUIZ RESULT & REVIEW SECTION -->
+    <div id="quizResultSection" class="card" style="display: none;">
+      <div class="toolbar">
+        <div>
+          <span id="resultStatusBadge" class="badge">PASSED</span>
+          <h2 id="resultQuizTitle" style="margin-top: 8px;">Quiz Results</h2>
+          <p id="resultMeta" class="subtitle" style="margin-bottom: 4px;"></p>
+          <p id="resultScoreText" style="font-weight: bold; font-size: 16px; color: #1e3a8a;"></p>
+        </div>
+
+        <div class="btn-group" style="margin-top: 0;">
+          <button type="button" id="retakeQuizBtn" class="btn-small">Retake Quiz</button>
+          <button type="button" id="backFromResultBtn" class="btn-small btn-outline">Back to Quizzes</button>
+        </div>
+      </div>
+
+      <hr style="margin: 16px 0; border: 0; border-top: 1px solid #eeeeee;">
+      <div id="resultAnswersList"></div>
+    </div>
+
+    <!-- 4. ATTEMPT HISTORY SECTION -->
+    <div id="attemptHistorySection" class="card" style="display: none;">
+      <div class="toolbar">
+        <div>
+          <h2 id="historyQuizTitle">Attempt History</h2>
+          <p class="subtitle" style="margin-bottom: 0;">Review your past scores and answer explanations.</p>
+        </div>
+
+        <button type="button" id="backFromHistoryBtn" class="btn-small btn-outline">&larr; Back to Quizzes</button>
+      </div>
+
+      <div id="attemptHistoryList"></div>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/quizzes.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Read Material - CTU Main ICT Learning Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <div class="navbar">
+    <div class="brand">CTU MAIN ICT LEARNING HUB</div>
+    <div>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="materials.html">Learning Materials</a>
+      <a href="notes.html">My Notes</a>
+      <a href="messages.html">Messages</a>
+      <a href="profile.html">My Profile</a>
+      <button id="logoutBtn" class="btn-danger" style="margin-left: 16px;">Log Out</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div style="margin-bottom: 14px;">
+      <a href="materials.html" class="back-link">&larr; Back to Learning Materials</a>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <span id="orderBadge" class="badge">Module</span>
+          <span id="statusBadge" class="badge" style="margin-left: 6px;">In Progress</span>
+          <h1 id="materialTitle" style="margin-top: 10px;">Loading material...</h1>
+          <p id="progressMeta" class="subtitle" style="margin-bottom: 0;"></p>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" id="bookmarkBtn" class="btn-small btn-outline">+ Bookmark</button>
+          <button type="button" id="downloadBtn" class="btn-small" style="display: none;">Download File</button>
+        </div>
+      </div>
+
+      <div id="mediaContainer"></div>
+
+      <div id="contentBody" class="reader-content"></div>
+
+      <div class="toolbar reader-footer">
+        <div class="btn-group" style="margin-top: 0;">
+          <button type="button" id="savePositionBtn" class="btn-small btn-outline">Save Reading Position</button>
+          <button type="button" id="completeBtn" class="btn-small btn-success">Mark as Completed</button>
+        </div>
+
+        <a id="takeQuizLink" href="quizzes.html" class="btn-primary btn-small">
+          Take Practice Quiz &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/reader.js"></script>
+</body>
+</html>

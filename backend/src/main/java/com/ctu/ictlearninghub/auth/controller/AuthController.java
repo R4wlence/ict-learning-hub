@@ -1,0 +1,74 @@
+package com.ctu.ictlearninghub.auth.controller;
+
+import com.ctu.ictlearninghub.auth.dto.authdto.AuthResponse;
+import com.ctu.ictlearninghub.auth.dto.authdto.ForgotPasswordRequest;
+import com.ctu.ictlearninghub.auth.dto.authdto.LoginRequest;
+import com.ctu.ictlearninghub.auth.dto.authdto.MessageResponse;
+import com.ctu.ictlearninghub.auth.dto.authdto.RegisterRequest;
+import com.ctu.ictlearninghub.auth.dto.authdto.RegisterResponse;
+import com.ctu.ictlearninghub.auth.dto.authdto.ResetPasswordRequest;
+import com.ctu.ictlearninghub.auth.dto.authdto.UserResponse;
+import com.ctu.ictlearninghub.auth.entity.authentity.User;
+import com.ctu.ictlearninghub.auth.service.authservice.AuthService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+    private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<RegisterResponse> register(@Valid @RequestBody RegisterRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
+    }
+
+    @GetMapping("/verify")
+    public MessageResponse verifyAccount(@RequestParam String token) {
+        return authService.verifyAccount(token);
+    }
+
+    @PostMapping("/login")
+    public AuthResponse login(@Valid @RequestBody LoginRequest request) {
+        return authService.login(request);
+    }
+
+    @PostMapping("/logout")
+    public MessageResponse logout(@RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {
+        if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "A bearer token is required");
+        }
+        return authService.logout(authorization.substring(7).trim());
+    }
+
+    @PostMapping("/forgot-password")
+    public MessageResponse forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        return authService.forgotPassword(request);
+    }
+
+    @PostMapping("/reset-password")
+    public MessageResponse resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        return authService.resetPassword(request);
+    }
+
+    @GetMapping("/me")
+    public UserResponse currentUser(@AuthenticationPrincipal User user) {
+        return new UserResponse(user.getId(), user.getFullName(), user.getStudentId(), user.getEmail(),
+                user.getYearLevel(), user.getRole());
+    }
+}

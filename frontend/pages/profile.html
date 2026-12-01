@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile - CTU Main ICT Learning Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <div class="navbar">
+    <div class="brand">CTU MAIN ICT LEARNING HUB</div>
+    <div>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="materials.html">Learning Materials</a>
+      <a href="notes.html">My Notes</a>
+      <a href="messages.html">Messages</a>
+      <a href="profile.html">My Profile</a>
+      <button id="logoutBtn" class="btn-danger" style="margin-left: 16px;">Log Out</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="alertBox" class="alert"></div>
+
+    <div class="card">
+      <h2>My Profile</h2>
+      <p class="subtitle">Verified account information loaded from the server.</p>
+
+      <div class="info-row"><strong>Full Name:</strong> <span id="fullName">Loading...</span></div>
+      <div class="info-row"><strong>Student ID:</strong> <span id="studentId">Loading...</span></div>
+      <div class="info-row"><strong>Email:</strong> <span id="email">Loading...</span></div>
+      <div class="info-row"><strong>Year Level:</strong> <span id="yearLevel" class="badge">Loading...</span></div>
+      <div class="info-row"><strong>Account Role:</strong> <span id="role" class="badge">Loading...</span></div>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/profile.js"></script>
+</body>
+</html>

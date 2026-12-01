@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Messages &amp; Notifications - CTU Main ICT Learning Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <div class="navbar">
+    <div class="brand">CTU MAIN ICT LEARNING HUB</div>
+    <div>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="materials.html">Learning Materials</a>
+      <a href="quizzes.html">Quizzes</a>
+      <a href="notes.html">My Notes</a>
+      <a href="messages.html">Messages</a>
+      <a href="profile.html">My Profile</a>
+      <button id="logoutBtn" class="btn-danger" style="margin-left: 16px;">Log Out</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="alertBox" class="alert"></div>
+
+    <!-- ==========================================
+         ADMIN ONLY: SEND MESSAGE & SENT HISTORY
+         ========================================== -->
+    <div id="adminMessagePanel" style="display: none;">
+      <div class="card">
+        <h2>Admin: Send Message to Student</h2>
+        <p class="subtitle">Send direct feedback, reminders, or announcements to an individual student by User ID.</p>
+
+        <form id="sendMessageForm">
+          <div class="form-group" style="max-width: 260px;">
+            <label for="recipientStudentId">Recipient Student User ID</label>
+            <input type="number" id="recipientStudentId" min="1" required placeholder="e.g., 2">
+          </div>
+
+          <div class="form-group">
+            <label for="messageContentInput">Message</label>
+            <textarea id="messageContentInput" rows="4" required placeholder="Write your message to the student..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-small">Send Message</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Admin: View Sent Messages by Student</h2>
+        <p class="subtitle">Look up all messages previously sent to a specific student ID.</p>
+
+        <form id="sentHistoryForm" style="margin-bottom: 16px;">
+          <div class="toolbar" style="margin-bottom: 0; justify-content: flex-start;">
+            <input type="number" id="historyStudentId" min="1" required placeholder="Enter Student User ID">
+            <button type="submit" class="btn-small">Load History</button>
+          </div>
+        </form>
+
+        <div id="sentHistoryList">
+          <p class="muted-text">Enter a student's User ID above to view sent messages.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         STUDENT ONLY: DIRECT MESSAGE INBOX
+         ========================================== -->
+    <div id="studentInboxPanel" class="card" style="display: none;">
+      <div class="toolbar">
+        <div>
+          <h2>My Inbox</h2>
+          <p class="subtitle" style="margin-bottom: 0;">Direct messages received from administrators.</p>
+        </div>
+        <span id="inboxUnreadBadge" class="badge">0 Unread</span>
+      </div>
+
+      <div id="inboxList">Loading inbox...</div>
+    </div>
+
+    <!-- ==========================================
+         NOTIFICATIONS (ALL AUTHENTICATED USERS)
+         ========================================== -->
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2>Notifications</h2>
+          <p class="subtitle" style="margin-bottom: 0;">Alerts for new messages, announcements, and learning materials.</p>
+        </div>
+
+        <div class="btn-group" style="margin-top: 0; align-items: center;">
+          <span id="notifUnreadBadge" class="badge">0 Unread</span>
+          <button type="button" id="markAllNotifReadBtn" class="btn-small btn-outline">Mark All as Read</button>
+        </div>
+      </div>
+
+      <div id="notificationsList">Loading notifications...</div>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/messages.js"></script>
+</body>
+</html>

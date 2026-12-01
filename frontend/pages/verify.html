@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Account - CTU Main ICT Learning Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <div class="auth-box">
+    <h1>Account Verification</h1>
+    <p class="subtitle">Verify your student account to unlock the learning hub.</p>
+
+    <div id="alertBox" class="alert"></div>
+
+    <form id="verifyForm">
+      <div class="form-group">
+        <label for="tokenInput">Verification Token</label>
+        <input type="text" id="tokenInput" required placeholder="Paste your verification token here">
+      </div>
+
+      <button type="submit">Verify Account</button>
+    </form>
+
+    <div class="links">
+      <p><a href="../index.html">Back to Log In</a></p>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/verify.js"></script>
+</body>
+</html>

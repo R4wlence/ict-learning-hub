@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome - CTU Main ICT Learning Hub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="landing-page">
+
+  <div class="navbar">
+    <div class="brand">CTU MAIN ICT LEARNING HUB</div>
+    <div>
+      <a href="#landingLoginForm">Log In</a>
+      <a href="pages/register.html" class="nav-btn">Sign Up</a>
+    </div>
+  </div>
+
+  <main class="landing-container">
+    <section class="landing-title-card">
+      <span class="badge">CTU Main &middot; ICT Learning Hub</span>
+      <h1>Learn ICT at your own pace.</h1>
+      <p>A focused space for undergraduate ICT lessons, review, and practice.</p>
+    </section>
+
+    <section class="landing-intro">
+      <div class="landing-description">
+        <span class="landing-eyebrow">Study smarter, on your schedule</span>
+        <h2>Your ICT resources, all in one place.</h2>
+        <p>Explore organized lessons, downloadable modules, video tutorials, and practice quizzes. Review topics whenever you need, track your progress, and build confidence one lesson at a time.</p>
+        <a class="landing-register-link" href="pages/register.html">Get started <span aria-hidden="true">&rarr;</span></a>
+      </div>
+
+      <div class="landing-login card">
+        <h2>Welcome back</h2>
+        <p class="subtitle">Log in to continue learning.</p>
+        <div id="landingAlertBox" class="alert" role="status" aria-live="polite"></div>
+        <form id="landingLoginForm">
+          <div class="form-group">
+            <label for="landingEmail">Email Address</label>
+            <input type="email" id="landingEmail" maxlength="50" required placeholder="student@example.com">
+          </div>
+          <div class="form-group">
+            <label for="landingPassword">Password</label>
+            <input type="password" id="landingPassword" required placeholder="Enter your password">
+          </div>
+          <button type="submit">Log In</button>
+        </form>
+        <div class="links">
+          <p><a href="pages/forgot-password.html">Forgot Password?</a></p>
+          <p class="landing-signup">New to the hub? <a href="pages/register.html">Create a student account</a></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="card">
+        <h2>Cumulative Year-Level Access</h2>
+        <p class="subtitle">Review your current subjects or revisit foundational topics from earlier year levels.</p>
+
+        <div class="card-row">
+          <div class="feature-box">
+            <span class="badge">Year 1</span>
+            <h3>First Year Undergraduate</h3>
+            <p>Full access to all 1st Year ICT subjects, introductory lessons, modules, and practice quizzes.</p>
+          </div>
+
+          <div class="feature-box">
+            <span class="badge">Year 2</span>
+            <h3>Second Year Undergraduate</h3>
+            <p>Access both 1st Year and 2nd Year learning materials so you can review fundamentals anytime.</p>
+          </div>
+
+          <div class="feature-box">
+            <span class="badge">Year 3</span>
+            <h3>Third Year Undergraduate</h3>
+            <p>Complete access across 1st Year, 2nd Year, and 3rd Year subjects and review materials.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>What You Can Do Inside the Hub</h2>
+        <p class="subtitle">Everything you need for independent ICT review in one place.</p>
+
+        <div class="card-row">
+          <div class="feature-box">
+            <h3>Organized Learning Materials</h3>
+            <p>Browse structured ICT lessons, read PDF modules directly in your browser, and watch step-by-step video tutorials.</p>
+          </div>
+
+          <div class="feature-box">
+            <h3>Self-Assessment Quizzes</h3>
+            <p>Test your knowledge with multiple-choice practice quizzes featuring instant scoring, answer explanations, and unlimited retakes.</p>
+          </div>
+        </div>
+
+        <div class="card-row" style="margin-top: 16px;">
+          <div class="feature-box">
+            <h3>Progress &amp; Bookmarks</h3>
+            <p>Track completed modules automatically, bookmark important lessons, and pick up right where you left off.</p>
+          </div>
+
+          <div class="feature-box">
+            <h3>Personal &amp; Shared Notes</h3>
+            <p>Keep private study reviewers organized by subject or publish helpful notes to discuss with fellow ICT students.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="footer">
+    <p>CTU Main ICT Learning Hub &mdash; Web-Based Learning Resource Management System</p>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>
