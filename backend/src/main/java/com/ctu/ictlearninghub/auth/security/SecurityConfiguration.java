@@ -27,7 +27,10 @@ public class SecurityConfiguration {
     public CorsConfigurationSource corsConfigurationSource(
             @Value("${app.frontend.url:http://localhost:5500}") String frontendUrl) {
         CorsConfiguration cors = new CorsConfiguration();
-        cors.setAllowedOrigins(List.of(frontendUrl.replaceAll("/+$", ""),"http://127.0.0.1:5500"));
+        cors.setAllowedOrigins(List.of(
+                frontendUrl.replaceAll("/+$", ""),
+                "http://127.0.0.1:5500",
+                "https://ict-learning-hub-frontend.vercel.app"));
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         cors.setAllowCredentials(false);
