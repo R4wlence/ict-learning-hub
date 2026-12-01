@@ -30,7 +30,7 @@ public class SecurityConfiguration {
         cors.setAllowedOrigins(List.of(
                 frontendUrl.replaceAll("/+$", ""),
                 "http://127.0.0.1:5500",
-                "https://ict-learning-hub-frontend.vercel.app"));
+                "https://ictlearninghub.vercel.app"));
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         cors.setAllowCredentials(false);
