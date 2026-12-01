@@ -145,7 +145,7 @@ document.getElementById("completeBtn").addEventListener("click", async function 
 
 document.getElementById("downloadBtn").addEventListener("click", async function () {
   try {
-    const response = await fetch(API_BASE_URL + MATERIALS_API + "/" + materialId + "/download", {
+    const response = await fetch(`${API_BASE_URL}${MATERIALS_API}/${materialId}/download`, {
       method: "GET",
       headers: { "Authorization": "Bearer " + getToken() }
     });
