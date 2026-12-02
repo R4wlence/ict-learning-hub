@@ -214,6 +214,17 @@ public class AuthServiceImpl implements AuthService {
         return toStudentVerificationResponse(student);
     }
 
+    @Override
+    @Transactional
+    public void removePendingStudent(long studentId) {
+        User student = userRepository.findById(studentId)
+                .filter(user -> user.getRole() == Role.STUDENT && !user.isVerified())
+                .orElseThrow(() -> new ResourceNotFoundException(HttpStatus.NOT_FOUND.value(),
+                        "Pending student not found", Collections.emptyMap()));
+        tokenRepository.deleteAllByUserId(student);
+        userRepository.delete(student);
+    }
+
     private StudentVerificationResponse toStudentVerificationResponse(User user) {
         return new StudentVerificationResponse(user.getId(), user.getFullName(), user.getStudentId(),
                 user.getEmail(), user.getYearLevel(), user.isVerified());

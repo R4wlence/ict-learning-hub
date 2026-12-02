@@ -9,5 +9,6 @@ import java.util.Optional;
 
 public interface VerificationTokenRepository extends JpaRepository<VerificationToken, Long> {
     Optional<VerificationToken> findByTokenAndTokenType(String token, TokenType tokenType);
+    void deleteAllByUserId(User user);
     void deleteAllByUserIdAndTokenType(User user, TokenType tokenType);
 }

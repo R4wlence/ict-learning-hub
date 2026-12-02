@@ -14,6 +14,7 @@ import com.ctu.ictlearninghub.auth.repository.authrepo.VerificationTokenReposito
 import com.ctu.ictlearninghub.auth.security.JwtService;
 import com.ctu.ictlearninghub.auth.service.authservice.authimpl.AuthServiceImpl;
 import com.ctu.ictlearninghub.common.exception.AccountNotVerifiedException;
+import com.ctu.ictlearninghub.common.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -27,7 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class AuthServiceImplTest {
@@ -100,5 +103,35 @@ class AuthServiceImplTest {
         assertEquals("signed-token", response.getAccessToken());
         assertEquals(3600L, response.getExpiresIn());
         assertTrue(response.getRole() == Role.STUDENT);
+    }
+
+    @Test
+    void removingPendingStudentDeletesVerificationTokensAndAccount() {
+        User student = new User();
+        student.setRole(Role.STUDENT);
+        when(userRepository.findById(42L)).thenReturn(Optional.of(student));
+
+        authService.removePendingStudent(42L);
+
+        verify(tokenRepository).deleteAllByUserId(student);
+        verify(userRepository).delete(student);
+    }
+
+    @Test
+    void removingVerifiedOrNonStudentAccountIsRejected() {
+        User verifiedStudent = new User();
+        verifiedStudent.setRole(Role.STUDENT);
+        verifiedStudent.setVerified(true);
+        when(userRepository.findById(42L)).thenReturn(Optional.of(verifiedStudent));
+
+        assertThrows(ResourceNotFoundException.class, () -> authService.removePendingStudent(42L));
+
+        User admin = new User();
+        admin.setRole(Role.ADMIN);
+        when(userRepository.findById(43L)).thenReturn(Optional.of(admin));
+
+        assertThrows(ResourceNotFoundException.class, () -> authService.removePendingStudent(43L));
+        verify(tokenRepository, never()).deleteAllByUserId(any(User.class));
+        verify(userRepository, never()).delete(any(User.class));
     }
 }

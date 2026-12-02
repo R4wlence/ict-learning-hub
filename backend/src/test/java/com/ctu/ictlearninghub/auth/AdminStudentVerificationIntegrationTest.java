@@ -1,9 +1,12 @@
 package com.ctu.ictlearninghub.auth;
 
 import com.ctu.ictlearninghub.auth.entity.authentity.User;
+import com.ctu.ictlearninghub.auth.entity.authentity.VerificationToken;
 import com.ctu.ictlearninghub.auth.entity.enums.Role;
+import com.ctu.ictlearninghub.auth.entity.enums.TokenType;
 import com.ctu.ictlearninghub.auth.entity.enums.YearLevel;
 import com.ctu.ictlearninghub.auth.repository.authrepo.UserRepository;
+import com.ctu.ictlearninghub.auth.repository.authrepo.VerificationTokenRepository;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,9 +18,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -30,6 +35,9 @@ class AdminStudentVerificationIntegrationTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private VerificationTokenRepository tokenRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -99,5 +107,47 @@ class AdminStudentVerificationIntegrationTest {
                                     .header("Authorization", "Bearer " + studentToken))
                             .andExpect(status().isForbidden());
                 });
+    }
+
+    @Test
+    void adminCanPermanentlyRemovePendingStudentAndVerificationToken() throws Exception {
+        User admin = new User();
+        admin.setFullName("Removal Admin");
+        admin.setEmail("removal-admin@example.com");
+        admin.setPassword(passwordEncoder.encode("admin-password"));
+        admin.setRole(Role.ADMIN);
+        admin.setYearLevel(YearLevel.FIRST_YEAR);
+        admin.setVerified(true);
+        userRepository.save(admin);
+
+        User student = new User();
+        student.setFullName("Pending Student");
+        student.setStudentId("REMOVE-001");
+        student.setEmail("remove-student@example.com");
+        student.setPassword(passwordEncoder.encode("student-password"));
+        student.setRole(Role.STUDENT);
+        student.setYearLevel(YearLevel.FIRST_YEAR);
+        student.setVerified(false);
+        student = userRepository.save(student);
+        VerificationToken verificationToken =
+                tokenRepository.save(new VerificationToken(student, TokenType.ACCOUNT_VERIFICATION));
+
+        MvcResult adminLogin = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"removal-admin@example.com","password":"admin-password"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        String adminToken = JsonPath.read(adminLogin.getResponse().getContentAsString(), "$.accessToken");
+
+        mockMvc.perform(delete("/api/admin/students/{studentId}", student.getId()))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/admin/students/{studentId}", student.getId())
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        assertFalse(userRepository.existsById(student.getId()));
+        assertFalse(tokenRepository.existsById(verificationToken.getId()));
     }
 }

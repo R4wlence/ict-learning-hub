@@ -21,4 +21,5 @@ public interface AuthService {
     List<StudentVerificationResponse> getPendingStudents();
     List<StudentVerificationResponse> searchStudents(String query);
     StudentVerificationResponse verifyStudentByAdmin(long studentId);
+    void removePendingStudent(long studentId);
 }
