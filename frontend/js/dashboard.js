@@ -252,9 +252,14 @@ async function loadPendingStudents() {
             <strong>${escapeHtml(student.fullName)}</strong>
             <span class="badge" style="margin-left: 6px;">${escapeHtml(formatYearLevel(student.yearLevel))}</span>
           </div>
-          <button type="button" class="btn-small" onclick="verifyPendingStudent(${student.userId})">
-            Verify Student
-          </button>
+          <div class="btn-group" style="margin-top: 0;">
+            <button type="button" class="btn-small" onclick="verifyPendingStudent(${student.userId})">
+              Verify Student
+            </button>
+            <button type="button" class="btn-small btn-danger" onclick="removePendingStudent(${student.userId})">
+              Remove
+            </button>
+          </div>
         </div>
         <p class="meta-text" style="margin-bottom: 2px;">
           Student ID: ${escapeHtml(student.studentId || "N/A")}
@@ -277,6 +282,19 @@ async function verifyPendingStudent(userId) {
   try {
     await apiRequest(`${ADMIN_STUDENTS_API}/${userId}/verify`, { method: "PATCH" });
     showMessage("alertBox", "Student account verified.", "success");
+    await loadPendingStudents();
+  } catch (error) {
+    showMessage("alertBox", error.message, "error");
+  }
+}
+
+async function removePendingStudent(userId) {
+  if (!isAdmin) return;
+  if (!confirm("Permanently delete this unverified student account? This cannot be undone.")) return;
+
+  try {
+    await apiRequest(`${ADMIN_STUDENTS_API}/${userId}`, { method: "DELETE" });
+    showMessage("alertBox", "Pending student account removed.", "success");
     await loadPendingStudents();
   } catch (error) {
     showMessage("alertBox", error.message, "error");
