@@ -39,6 +39,7 @@ class AuthServiceImplTest {
     private VerificationTokenRepository tokenRepository;
     private JwtService jwtService;
     private PasswordEncoder passwordEncoder;
+    private ProfilePictureStorageService profilePictureStorageService;
     private AuthServiceImpl authService;
 
     @BeforeEach
@@ -50,7 +51,7 @@ class AuthServiceImplTest {
         passwordEncoder = mock(PasswordEncoder.class);
         @SuppressWarnings("unchecked")
         ObjectProvider<JavaMailSender> mailSenderProvider = mock(ObjectProvider.class);
-        ProfilePictureStorageService profilePictureStorageService = mock(ProfilePictureStorageService.class);
+        profilePictureStorageService = mock(ProfilePictureStorageService.class);
         authService =  new AuthServiceImpl(userRepository, tokenRepository, blacklistRepository,
                 jwtService, passwordEncoder, mailSenderProvider, false, "", "http://localhost:8080",
                 profilePictureStorageService);
@@ -136,5 +137,21 @@ class AuthServiceImplTest {
         assertThrows(ResourceNotFoundException.class, () -> authService.removePendingStudent(43L));
         verify(tokenRepository, never()).deleteAllByUserId(any(User.class));
         verify(userRepository, never()).delete(any(User.class));
+    }
+
+    @Test
+    void updatesProfilePictureUrlAndRemovesPreviousStoredPicture() {
+        User user = new User();
+        user.setRole(Role.STUDENT);
+        user.setProfilePictureUrl("http://localhost:8080/uploads/profile-pictures/42-old.jpg");
+        when(userRepository.findById(42L)).thenReturn(Optional.of(user));
+        when(userRepository.save(user)).thenReturn(user);
+        String profilePictureUrl = "https://res.cloudinary.com/example/image/upload/avatar.png";
+
+        var response = authService.updateProfilePicture(42L, profilePictureUrl);
+
+        assertEquals(profilePictureUrl, response.profilePictureUrl());
+        verify(profilePictureStorageService).deletePreviousPicture(
+                "http://localhost:8080/uploads/profile-pictures/42-old.jpg", profilePictureUrl, 42L);
     }
 }

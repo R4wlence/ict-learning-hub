@@ -35,4 +35,6 @@ public interface AuthService {
     void removePendingStudent(long studentId);
 
     UserResponse updateProfilePicture(long userId, MultipartFile file);
+
+    UserResponse updateProfilePicture(long userId, String profilePictureUrl);
 }

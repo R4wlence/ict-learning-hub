@@ -245,6 +245,19 @@ public class AuthServiceImpl implements AuthService {
         return response;
     }
 
+    @Override
+    @Transactional
+    public UserResponse updateProfilePicture(long userId, String profilePictureUrl) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(HttpStatus.NOT_FOUND.value(),
+                        "User not found", Collections.emptyMap()));
+        String oldProfilePictureUrl = user.getProfilePictureUrl();
+        user.setProfilePictureUrl(profilePictureUrl);
+        UserResponse response = UserResponse.from(userRepository.save(user));
+        profilePictureStorageService.deletePreviousPicture(oldProfilePictureUrl, profilePictureUrl, userId);
+        return response;
+    }
+
     private StudentVerificationResponse toStudentVerificationResponse(User user) {
         return new StudentVerificationResponse(user.getId(), user.getFullName(), user.getStudentId(),
                 user.getEmail(), user.getYearLevel(), user.isVerified());

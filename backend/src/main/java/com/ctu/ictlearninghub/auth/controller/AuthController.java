@@ -7,6 +7,7 @@ import com.ctu.ictlearninghub.auth.dto.authdto.MessageResponse;
 import com.ctu.ictlearninghub.auth.dto.authdto.RegisterRequest;
 import com.ctu.ictlearninghub.auth.dto.authdto.RegisterResponse;
 import com.ctu.ictlearninghub.auth.dto.authdto.ResetPasswordRequest;
+import com.ctu.ictlearninghub.auth.dto.authdto.UpdateProfilePictureRequest;
 import com.ctu.ictlearninghub.auth.dto.authdto.UserResponse;
 import com.ctu.ictlearninghub.auth.entity.authentity.User;
 import com.ctu.ictlearninghub.auth.service.authservice.AuthService;
@@ -81,5 +82,13 @@ public class AuthController {
             @AuthenticationPrincipal User user,
             @RequestParam("file") MultipartFile file) {
         return authService.updateProfilePicture(user.getId(), file);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'STUDENT')")
+    @PatchMapping(value = "/profile-picture", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public UserResponse updateProfilePictureUrl(
+            @AuthenticationPrincipal User user,
+            @Valid @RequestBody UpdateProfilePictureRequest request) {
+        return authService.updateProfilePicture(user.getId(), request.profilePictureUrl());
     }
 }
