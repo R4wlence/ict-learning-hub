@@ -28,9 +28,14 @@
       <p class="subtitle">Verified account information loaded from the server.</p>
 
       <div class="profile-header">
-        <div class="profile-picture-container">
-          <img id="profilePicture" class="profile-picture" alt="" hidden>
-          <div id="profilePictureFallback" class="profile-picture-fallback" aria-hidden="true">?</div>
+        <div class="profile-avatar-wrapper" style="display: flex; align-items: center; gap: 16px;">
+          <img
+            id="profileAvatarImg"
+            src=""
+            alt="Profile picture"
+            style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; display: none;"
+          />
+          <div id="profileAvatarFallback" class="avatar-circle">S</div>
         </div>
         <div>
           <h3 id="profileName">Loading...</h3>
@@ -38,23 +43,22 @@
         </div>
       </div>
 
-      <form id="profilePictureForm" class="profile-picture-form">
+      <div class="profile-picture-form">
         <div class="form-group">
-          <label for="profilePictureFile">Upload profile picture</label>
+          <label for="profilePictureInput">Upload profile picture</label>
           <input
-            id="profilePictureFile"
+            id="profilePictureInput"
             name="file"
             type="file"
-            accept=".jpg,.jpeg,image/jpeg"
+            accept="image/jpeg, image/jpg, image/png"
             aria-describedby="profilePictureHelp"
-            required
           >
           <p id="profilePictureHelp" class="form-help">
-            Choose a JPEG or JPG image no larger than 5 MB.
+            Choose a JPEG, JPG, or PNG image no larger than 5 MB.
           </p>
         </div>
-        <button id="saveProfilePictureBtn" class="btn-small" type="submit">Upload picture</button>
-      </form>
+        <button type="button" id="uploadPictureBtn" class="btn-primary btn-small">Upload picture</button>
+      </div>
 
       <div class="info-row"><strong>Full Name:</strong> <span id="fullName">Loading...</span></div>
       <div class="info-row"><strong>Student ID:</strong> <span id="studentId">Loading...</span></div>

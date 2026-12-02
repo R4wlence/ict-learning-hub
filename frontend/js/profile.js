@@ -1,8 +1,72 @@
 requireAuth();
 
+const CLOUDINARY_CLOUD_NAME = "kvbbvyzp";
+const CLOUDINARY_UPLOAD_PRESET = "ict-learning-hub-avatars";
+const fileInput = document.getElementById("profilePictureInput");
+const uploadBtn = document.getElementById("uploadPictureBtn");
+const avatarImg = document.getElementById("profileAvatarImg");
+
+uploadBtn.addEventListener("click", async () => {
+  const file = fileInput.files[0];
+  if (!file) {
+    showMessage("alertBox", "Please choose a JPEG, JPG, or PNG image first.", "error");
+    return;
+  }
+
+  const fileExtension = file.name.split(".").pop().toLowerCase();
+  if (!["jpg", "jpeg", "png"].includes(fileExtension)) {
+    showMessage("alertBox", "Choose a JPEG, JPG, or PNG image.", "error");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    showMessage("alertBox", "Image must be no larger than 5 MB.", "error");
+    return;
+  }
+
+  uploadBtn.disabled = true;
+  uploadBtn.textContent = "Uploading...";
+
+  try {
+    // 1. Upload image directly to Cloudinary
+    const cloudData = new FormData();
+    cloudData.append("file", file);
+    cloudData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+    const cloudRes = await fetch(
+      `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+      { method: "POST", body: cloudData }
+    );
+    const cloudJson = await cloudRes.json();
+    if (!cloudRes.ok || !cloudJson.secure_url) {
+      throw new Error(cloudJson.error?.message || "Cloudinary upload failed.");
+    }
+
+    // 2. Save the permanent https:// URL in your Spring Boot backend
+    const updatedUser = await apiRequest("/api/auth/profile-picture", {
+      method: "PATCH",
+      body: JSON.stringify({ profilePictureUrl: cloudJson.secure_url })
+    });
+
+    const profilePictureUrl = updatedUser.profilePictureUrl || cloudJson.secure_url;
+    const currentUser = getCurrentUser();
+    if (currentUser) {
+      currentUser.profilePictureUrl = profilePictureUrl;
+      localStorage.setItem("currentUser", JSON.stringify(currentUser));
+    }
+    renderProfilePicture(profilePictureUrl, updatedUser.fullName);
+    showMessage("alertBox", "Profile picture updated!", "success");
+  } catch (err) {
+    showMessage("alertBox", err.message, "error");
+  } finally {
+    uploadBtn.disabled = false;
+    uploadBtn.textContent = "Upload picture";
+  }
+});
+
 function renderProfilePicture(profilePictureUrl, fullName) {
-  const profilePicture = document.getElementById("profilePicture");
-  const fallback = document.getElementById("profilePictureFallback");
+  const profilePicture = avatarImg;
+  const fallback = document.getElementById("profileAvatarFallback");
   const initials = (fullName || "")
     .trim()
     .split(/\s+/)
@@ -12,15 +76,15 @@ function renderProfilePicture(profilePictureUrl, fullName) {
     .toUpperCase();
 
   fallback.textContent = initials || "?";
-  fallback.hidden = false;
-  profilePicture.hidden = true;
+  fallback.style.display = "flex";
+  profilePicture.style.display = "none";
   profilePicture.onload = function () {
-    profilePicture.hidden = false;
-    fallback.hidden = true;
+    profilePicture.style.display = "block";
+    fallback.style.display = "none";
   };
   profilePicture.onerror = function () {
-    profilePicture.hidden = true;
-    fallback.hidden = false;
+    profilePicture.style.display = "none";
+    fallback.style.display = "flex";
   };
   profilePicture.alt = "Profile picture for " + (fullName || "user");
 
@@ -52,57 +116,9 @@ async function loadProfile() {
     document.getElementById("yearLevel").textContent = formatYearLevel(user.yearLevel);
     document.getElementById("role").textContent = user.role;
     renderProfilePicture(user.profilePictureUrl, user.fullName);
-
   } catch (error) {
     showMessage("alertBox", error.message, "error");
   }
 }
-
-document.getElementById("profilePictureForm").addEventListener("submit", async function (event) {
-  event.preventDefault();
-
-  const pictureFileInput = document.getElementById("profilePictureFile");
-  const saveButton = document.getElementById("saveProfilePictureBtn");
-  const pictureFile = pictureFileInput.files[0];
-  if (!pictureFile) {
-    showMessage("alertBox", "Choose a JPEG or JPG image to upload.", "error");
-    return;
-  }
-
-  const fileExtension = pictureFile.name.split(".").pop().toLowerCase();
-  if (fileExtension !== "jpg" && fileExtension !== "jpeg") {
-    showMessage("alertBox", "Choose a JPEG or JPG image.", "error");
-    return;
-  }
-  if (pictureFile.size > 5 * 1024 * 1024) {
-    showMessage("alertBox", "The image must be no larger than 5 MB.", "error");
-    return;
-  }
-
-  saveButton.disabled = true;
-  saveButton.textContent = "Uploading...";
-
-  try {
-    const formData = new FormData();
-    formData.append("file", pictureFile);
-    const updatedUser = await apiRequest("/api/auth/profile-picture", {
-      method: "PATCH",
-      body: formData
-    });
-
-    renderProfilePicture(updatedUser.profilePictureUrl, updatedUser.fullName);
-    const currentUser = getCurrentUser();
-    if (currentUser) {
-      currentUser.profilePictureUrl = updatedUser.profilePictureUrl;
-      localStorage.setItem("currentUser", JSON.stringify(currentUser));
-    }
-    showMessage("alertBox", "Profile picture uploaded successfully.", "success");
-  } catch (error) {
-    showMessage("alertBox", error.message, "error");
-  } finally {
-    saveButton.disabled = false;
-    saveButton.textContent = "Upload picture";
-  }
-});
 
 loadProfile();
