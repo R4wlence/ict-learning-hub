@@ -5,6 +5,7 @@ const ANNOUNCEMENT_API = "/api/announcement";
 const SEARCH_API = "/api/search";
 const SEARCH_PARAM = "q"; // Change to "query" if your SearchController uses @RequestParam String query
 const PROGRESS_API = "/api/progress";
+const ADMIN_STUDENTS_API = "/api/admin/students";
 
 const currentUser = getCurrentUser();
 const isAdmin = currentUser && currentUser.role === "ADMIN";
@@ -13,6 +14,7 @@ let adminAnnouncements = [];
 
 if (isAdmin) {
   document.getElementById("adminAnnouncementPanel").style.display = "grid";
+  document.getElementById("adminStudentVerificationPanel").style.display = "grid";
 }
 
 function formatDateTime(value) {
@@ -37,6 +39,7 @@ async function initDashboardPage() {
 
   if (isAdmin) {
     await loadAdminAnnouncements();
+    await loadPendingStudents();
   }
 }
 
@@ -224,6 +227,63 @@ function clearSearchResults() {
   resultsBox.style.display = "none";
   resultsBox.innerHTML = "";
 }
+
+// ==========================================
+// 4. ADMIN: STUDENT ACCOUNT VERIFICATION
+// ==========================================
+async function loadPendingStudents() {
+  if (!isAdmin) return;
+
+  const container = document.getElementById("pendingStudentsList");
+  container.innerHTML = "Loading pending students...";
+
+  try {
+    const students = await apiRequest(`${ADMIN_STUDENTS_API}/pending`, { method: "GET" });
+
+    if (!students || students.length === 0) {
+      container.innerHTML = "<p class='muted-text'>No students are waiting for verification.</p>";
+      return;
+    }
+
+    container.innerHTML = students.map(student => `
+      <div class="announcement-card" style="margin-bottom: 10px;">
+        <div class="toolbar" style="margin-bottom: 6px;">
+          <div>
+            <strong>${escapeHtml(student.fullName)}</strong>
+            <span class="badge" style="margin-left: 6px;">${escapeHtml(formatYearLevel(student.yearLevel))}</span>
+          </div>
+          <button type="button" class="btn-small" onclick="verifyPendingStudent(${student.userId})">
+            Verify Student
+          </button>
+        </div>
+        <p class="meta-text" style="margin-bottom: 2px;">
+          Student ID: ${escapeHtml(student.studentId || "N/A")}
+        </p>
+        <p class="meta-text" style="margin-bottom: 0;">
+          ${escapeHtml(student.email)}
+        </p>
+      </div>
+    `).join("");
+  } catch (error) {
+    container.innerHTML = "";
+    showMessage("alertBox", error.message, "error");
+  }
+}
+
+async function verifyPendingStudent(userId) {
+  if (!isAdmin) return;
+  if (!confirm("Verify this student's account?")) return;
+
+  try {
+    await apiRequest(`${ADMIN_STUDENTS_API}/${userId}/verify`, { method: "PATCH" });
+    showMessage("alertBox", "Student account verified.", "success");
+    await loadPendingStudents();
+  } catch (error) {
+    showMessage("alertBox", error.message, "error");
+  }
+}
+
+document.getElementById("refreshPendingStudents").addEventListener("click", loadPendingStudents);
 
 // ==========================================
 // 5. ADMIN: ANNOUNCEMENT CRUD

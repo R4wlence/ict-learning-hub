@@ -24,6 +24,20 @@
   <main class="container dashboard-container">
     <div id="alertBox" class="alert"></div>
 
+    <!-- ADMIN ONLY: Student Verification -->
+    <div id="adminStudentVerificationPanel" class="dashboard-admin-panel" style="display: none;">
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <h2>Admin: Verify Students</h2>
+            <p class="subtitle" style="margin-bottom: 0;">Review students waiting for account verification.</p>
+          </div>
+          <button type="button" id="refreshPendingStudents" class="btn-small btn-outline">Refresh</button>
+        </div>
+        <div id="pendingStudentsList">Loading pending students...</div>
+      </div>
+    </div>
+
     <!-- ADMIN ONLY: Announcement Management -->
     <div id="adminAnnouncementPanel" class="dashboard-admin-panel" style="display: none;">
       <div class="card">
