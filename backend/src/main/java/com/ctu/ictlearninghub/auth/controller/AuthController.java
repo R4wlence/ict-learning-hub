@@ -68,7 +68,6 @@ public class AuthController {
 
     @GetMapping("/me")
     public UserResponse currentUser(@AuthenticationPrincipal User user) {
-        return new UserResponse(user.getId(), user.getFullName(), user.getStudentId(), user.getEmail(),
-                user.getYearLevel(), user.getRole());
+        return UserResponse.from(user);
     }
 }

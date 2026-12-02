@@ -14,6 +14,7 @@ public class AuthResponse {
     private String email;
     private YearLevel yearLevel;
     private Role role;
+    private String profilePictureUrl;
 
     public AuthResponse(){}
 
@@ -28,6 +29,7 @@ public class AuthResponse {
         this.email = user.getEmail();
         this.yearLevel = user.getYearLevel();
         this.role = user.getRole();
+        this.profilePictureUrl = user.getProfilePictureUrl();
     }
 
     public String getAccessToken() {
@@ -100,5 +102,13 @@ public class AuthResponse {
 
     public void setYearLevel(YearLevel yearLevel) {
         this.yearLevel = yearLevel;
+    }
+
+    public String getProfilePictureUrl() {
+        return profilePictureUrl;
+    }
+
+    public void setProfilePictureUrl(String profilePictureUrl) {
+        this.profilePictureUrl = profilePictureUrl;
     }
 }

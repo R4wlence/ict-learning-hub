@@ -6,7 +6,8 @@ function saveSession(authResponse) {
     studentId: authResponse.studentId,
     email: authResponse.email,
     yearLevel: authResponse.yearLevel,
-    role: authResponse.role
+    role: authResponse.role,
+    profilePictureUrl: authResponse.profilePictureUrl
   }));
 }
 

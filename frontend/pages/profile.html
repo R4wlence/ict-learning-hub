@@ -27,6 +27,17 @@
       <h2>My Profile</h2>
       <p class="subtitle">Verified account information loaded from the server.</p>
 
+      <div class="profile-header">
+        <div class="profile-picture-container">
+          <img id="profilePicture" class="profile-picture" alt="" hidden>
+          <div id="profilePictureFallback" class="profile-picture-fallback" aria-hidden="true">?</div>
+        </div>
+        <div>
+          <h3 id="profileName">Loading...</h3>
+          <p class="subtitle">Profile picture</p>
+        </div>
+      </div>
+
       <div class="info-row"><strong>Full Name:</strong> <span id="fullName">Loading...</span></div>
       <div class="info-row"><strong>Student ID:</strong> <span id="studentId">Loading...</span></div>
       <div class="info-row"><strong>Email:</strong> <span id="email">Loading...</span></div>
