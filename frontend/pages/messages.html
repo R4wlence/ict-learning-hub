@@ -30,12 +30,16 @@
     <div id="adminMessagePanel" style="display: none;">
       <div class="card">
         <h2>Admin: Send Message to Student</h2>
-        <p class="subtitle">Send direct feedback, reminders, or announcements to an individual student by User ID.</p>
+        <p class="subtitle">Search for a verified student by name or student ID.</p>
 
         <form id="sendMessageForm">
-          <div class="form-group" style="max-width: 260px;">
-            <label for="recipientStudentId">Recipient Student User ID</label>
-            <input type="number" id="recipientStudentId" min="1" required placeholder="e.g., 2">
+          <div class="form-group" style="max-width: 420px;">
+            <label for="recipientStudentSearch">Recipient Student Name or ID</label>
+            <input type="text" id="recipientStudentSearch" list="recipientStudentOptions"
+                   required autocomplete="off" placeholder="Search name or student ID">
+            <datalist id="recipientStudentOptions"></datalist>
+            <input type="hidden" id="recipientStudentId">
+            <span id="recipientStudentStatus" class="meta-text"></span>
           </div>
 
           <div class="form-group">
@@ -49,17 +53,20 @@
 
       <div class="card">
         <h2>Admin: View Sent Messages by Student</h2>
-        <p class="subtitle">Look up all messages previously sent to a specific student ID.</p>
+        <p class="subtitle">Look up previously sent messages by student name or student ID.</p>
 
         <form id="sentHistoryForm" style="margin-bottom: 16px;">
           <div class="toolbar" style="margin-bottom: 0; justify-content: flex-start;">
-            <input type="number" id="historyStudentId" min="1" required placeholder="Enter Student User ID">
+            <input type="text" id="historyStudentSearch" list="historyStudentOptions"
+                   required autocomplete="off" placeholder="Search name or student ID">
+            <datalist id="historyStudentOptions"></datalist>
+            <input type="hidden" id="historyStudentId">
             <button type="submit" class="btn-small">Load History</button>
           </div>
         </form>
 
         <div id="sentHistoryList">
-          <p class="muted-text">Enter a student's User ID above to view sent messages.</p>
+          <p class="muted-text">Search for a student above to view sent messages.</p>
         </div>
       </div>
     </div>

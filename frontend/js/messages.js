@@ -6,6 +6,12 @@ const NOTIFICATION_API = "/api/notification";
 const currentUser = getCurrentUser();
 const isAdmin = currentUser && currentUser.role === "ADMIN";
 const isStudent = currentUser && currentUser.role === "STUDENT";
+const ADMIN_STUDENTS_API = "/api/admin/students";
+
+let recipientStudentMatches = [];
+let historyStudentMatches = [];
+let recipientSearchTimer;
+let historySearchTimer;
 
 function formatDateTime(value) {
   if (!value) return "N/A";
@@ -39,15 +45,108 @@ async function initMessagesPage() {
 // ==========================================
 // 2. ADMIN: SEND MESSAGE & VIEW SENT HISTORY
 // ==========================================
+function studentSearchLabel(student) {
+  return `${student.fullName} (${student.studentId || "No student ID"})`;
+}
+
+async function searchStudents(query) {
+  if (!query || query.trim().length < 2) return [];
+  return apiRequest(`${ADMIN_STUDENTS_API}/search?query=${encodeURIComponent(query.trim())}`, {
+    method: "GET"
+  });
+}
+
+function populateStudentSuggestions(query, datalistId, hiddenInputId, statusId, matchStoreName) {
+  const datalist = document.getElementById(datalistId);
+  const hiddenInput = document.getElementById(hiddenInputId);
+  hiddenInput.value = "";
+
+  if (statusId) document.getElementById(statusId).textContent = "";
+
+  if (!query || query.trim().length < 2) {
+    datalist.innerHTML = "";
+    if (matchStoreName === "recipient") recipientStudentMatches = [];
+    if (matchStoreName === "history") historyStudentMatches = [];
+    return;
+  }
+
+  searchStudents(query).then(students => {
+    const matches = students || [];
+    if (matchStoreName === "recipient") recipientStudentMatches = matches;
+    if (matchStoreName === "history") historyStudentMatches = matches;
+
+    datalist.innerHTML = matches.map(student =>
+      `<option value="${escapeHtml(studentSearchLabel(student))}"></option>`
+    ).join("");
+
+    if (statusId) {
+      document.getElementById(statusId).textContent =
+        matches.length === 0 ? "No verified students found." : `${matches.length} match(es)`;
+    }
+  }).catch(error => showMessage("alertBox", error.message, "error"));
+}
+
+async function resolveSelectedStudent(searchInputId, hiddenInputId, matches) {
+  const searchInput = document.getElementById(searchInputId);
+  const hiddenInput = document.getElementById(hiddenInputId);
+  const query = searchInput.value.trim();
+  if (!query) return null;
+
+  let selected = matches.find(student => studentSearchLabel(student) === query);
+  if (!selected) {
+    selected = matches.find(student =>
+      (student.fullName || "").toLowerCase() === query.toLowerCase()
+      || (student.studentId || "").toLowerCase() === query.toLowerCase()
+    );
+  }
+
+  if (!selected) {
+    const found = await searchStudents(query);
+    if (found && found.length === 1) selected = found[0];
+  }
+
+  if (!selected) return null;
+  hiddenInput.value = String(selected.userId);
+  searchInput.value = studentSearchLabel(selected);
+  return selected;
+}
+
+document.getElementById("recipientStudentSearch").addEventListener("input", function () {
+  clearTimeout(recipientSearchTimer);
+  const query = this.value;
+  recipientSearchTimer = setTimeout(() => populateStudentSuggestions(
+    query, "recipientStudentOptions", "recipientStudentId",
+    "recipientStudentStatus", "recipient"
+  ), 250);
+});
+
+document.getElementById("historyStudentSearch").addEventListener("input", function () {
+  clearTimeout(historySearchTimer);
+  const query = this.value;
+  historySearchTimer = setTimeout(() => populateStudentSuggestions(
+    query, "historyStudentOptions", "historyStudentId", null, "history"
+  ), 250);
+});
+
 const sendMessageForm = document.getElementById("sendMessageForm");
 if (sendMessageForm) {
   sendMessageForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    const studentId = Number(document.getElementById("recipientStudentId").value);
+    const selectedStudent = await resolveSelectedStudent(
+      "recipientStudentSearch",
+      "recipientStudentId",
+      recipientStudentMatches
+    );
+    if (!selectedStudent) {
+      showMessage("alertBox", "Select a verified student from the search results.", "error");
+      return;
+    }
+
+    const studentId = selectedStudent.userId;
     const content = document.getElementById("messageContentInput").value.trim();
 
-    if (!studentId || !content) return;
+    if (!content) return;
 
     try {
       await apiRequest(MESSAGE_API, {
@@ -55,8 +154,12 @@ if (sendMessageForm) {
         body: JSON.stringify({ studentId: studentId, content: content })
       });
 
-      showMessage("alertBox", "Message sent to student #" + studentId + "!", "success");
+      showMessage("alertBox", "Message sent to " + selectedStudent.fullName + ".", "success");
       document.getElementById("messageContentInput").value = "";
+      document.getElementById("recipientStudentSearch").value = "";
+      document.getElementById("recipientStudentId").value = "";
+      recipientStudentMatches = [];
+      document.getElementById("recipientStudentOptions").innerHTML = "";
 
       // Automatically refresh sent history if viewing that same student
       const historyInput = document.getElementById("historyStudentId");
@@ -73,10 +176,16 @@ const sentHistoryForm = document.getElementById("sentHistoryForm");
 if (sentHistoryForm) {
   sentHistoryForm.addEventListener("submit", async function (event) {
     event.preventDefault();
-    const studentId = Number(document.getElementById("historyStudentId").value);
-    if (studentId) {
-      await loadSentMessagesForStudent(studentId);
+    const selectedStudent = await resolveSelectedStudent(
+      "historyStudentSearch",
+      "historyStudentId",
+      historyStudentMatches
+    );
+    if (!selectedStudent) {
+      showMessage("alertBox", "Select a verified student from the search results.", "error");
+      return;
     }
+    await loadSentMessagesForStudent(selectedStudent.userId);
   });
 }
 
