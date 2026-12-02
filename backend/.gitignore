@@ -1,5 +1,6 @@
 HELP.md
 target/
+uploads/profile-pictures/
 .env
 .env.*
 !.env.example

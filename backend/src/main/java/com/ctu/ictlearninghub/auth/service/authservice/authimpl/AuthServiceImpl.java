@@ -8,6 +8,8 @@ import com.ctu.ictlearninghub.auth.dto.authdto.RegisterRequest;
 import com.ctu.ictlearninghub.auth.dto.authdto.RegisterResponse;
 import com.ctu.ictlearninghub.auth.dto.authdto.ResetPasswordRequest;
 import com.ctu.ictlearninghub.auth.dto.authdto.StudentVerificationResponse;
+import com.ctu.ictlearninghub.auth.dto.authdto.UserResponse;
+import com.ctu.ictlearninghub.auth.service.authservice.ProfilePictureStorageService;
 import com.ctu.ictlearninghub.auth.entity.authentity.BlacklistedToken;
 import com.ctu.ictlearninghub.auth.entity.authentity.User;
 import com.ctu.ictlearninghub.auth.entity.authentity.VerificationToken;
@@ -33,6 +35,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -56,6 +59,7 @@ public class AuthServiceImpl implements AuthService {
     private final boolean mailEnabled;
     private final String mailFrom;
     private final String backendUrl;
+    private final ProfilePictureStorageService profilePictureStorageService;
 
     public AuthServiceImpl(UserRepository userRepository,
                            VerificationTokenRepository tokenRepository,
@@ -65,7 +69,8 @@ public class AuthServiceImpl implements AuthService {
                            ObjectProvider<JavaMailSender> mailSenderProvider,
                            @Value("${spring.mail.enabled:false}") boolean mailEnabled,
                            @Value("${spring.mail.username:}") String mailFrom,
-                           @Value("${app.backend.url:http://localhost:8080}") String backendUrl) {
+                           @Value("${app.backend.url:http://localhost:8080}") String backendUrl,
+                           ProfilePictureStorageService profilePictureStorageService) {
         this.userRepository = userRepository;
         this.tokenRepository = tokenRepository;
         this.blacklistedTokenRepository = blacklistedTokenRepository;
@@ -75,6 +80,7 @@ public class AuthServiceImpl implements AuthService {
         this.mailEnabled = mailEnabled;
         this.mailFrom = mailFrom;
         this.backendUrl = backendUrl.replaceAll("/$", "");
+        this.profilePictureStorageService = profilePictureStorageService;
     }
 
     @Override
@@ -223,6 +229,20 @@ public class AuthServiceImpl implements AuthService {
                         "Pending student not found", Collections.emptyMap()));
         tokenRepository.deleteAllByUserId(student);
         userRepository.delete(student);
+    }
+
+    @Override
+    @Transactional
+    public UserResponse updateProfilePicture(long userId, MultipartFile file) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(HttpStatus.NOT_FOUND.value(),
+                        "User not found", Collections.emptyMap()));
+        String oldProfilePictureUrl = user.getProfilePictureUrl();
+        String profilePictureUrl = profilePictureStorageService.store(file, userId);
+        user.setProfilePictureUrl(profilePictureUrl);
+        UserResponse response = UserResponse.from(userRepository.save(user));
+        profilePictureStorageService.deletePreviousPicture(oldProfilePictureUrl, profilePictureUrl, userId);
+        return response;
     }
 
     private StudentVerificationResponse toStudentVerificationResponse(User user) {

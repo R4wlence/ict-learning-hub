@@ -12,6 +12,7 @@ import com.ctu.ictlearninghub.auth.repository.authrepo.BlacklistedTokenRepositor
 import com.ctu.ictlearninghub.auth.repository.authrepo.UserRepository;
 import com.ctu.ictlearninghub.auth.repository.authrepo.VerificationTokenRepository;
 import com.ctu.ictlearninghub.auth.security.JwtService;
+import com.ctu.ictlearninghub.auth.service.authservice.ProfilePictureStorageService;
 import com.ctu.ictlearninghub.auth.service.authservice.authimpl.AuthServiceImpl;
 import com.ctu.ictlearninghub.common.exception.AccountNotVerifiedException;
 import com.ctu.ictlearninghub.common.exception.ResourceNotFoundException;
@@ -49,8 +50,10 @@ class AuthServiceImplTest {
         passwordEncoder = mock(PasswordEncoder.class);
         @SuppressWarnings("unchecked")
         ObjectProvider<JavaMailSender> mailSenderProvider = mock(ObjectProvider.class);
-        authService = new AuthServiceImpl(userRepository, tokenRepository, blacklistRepository,
-                jwtService, passwordEncoder, mailSenderProvider, false, "", "http://localhost:8080");
+        ProfilePictureStorageService profilePictureStorageService = mock(ProfilePictureStorageService.class);
+        authService =  new AuthServiceImpl(userRepository, tokenRepository, blacklistRepository,
+                jwtService, passwordEncoder, mailSenderProvider, false, "", "http://localhost:8080",
+                profilePictureStorageService);
     }
 
     @Test
