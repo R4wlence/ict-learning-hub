@@ -16,4 +16,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("select user from User user where user.role = :role and user.isVerified = false order by user.createdAt")
     List<User> findUnverifiedUsersByRole(@Param("role") Role role);
+
+    @Query("select user from User user where user.role = :role and user.isVerified = true " +
+            "and (lower(user.fullName) like :pattern or lower(coalesce(user.studentId, '')) like :pattern) " +
+            "order by user.fullName")
+    List<User> searchVerifiedUsersByRole(@Param("role") Role role, @Param("pattern") String pattern);
 }

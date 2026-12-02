@@ -19,5 +19,6 @@ public interface AuthService {
     public MessageResponse forgotPassword(ForgotPasswordRequest req);
     public MessageResponse resetPassword(ResetPasswordRequest req);
     List<StudentVerificationResponse> getPendingStudents();
+    List<StudentVerificationResponse> searchStudents(String query);
     StudentVerificationResponse verifyStudentByAdmin(long studentId);
 }

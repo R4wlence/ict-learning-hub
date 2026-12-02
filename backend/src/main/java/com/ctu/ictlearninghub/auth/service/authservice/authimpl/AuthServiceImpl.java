@@ -190,6 +190,18 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<StudentVerificationResponse> searchStudents(String query) {
+        if (query == null || query.trim().isBlank()) {
+            return List.of();
+        }
+        String pattern = "%" + query.trim().toLowerCase() + "%";
+        return userRepository.searchVerifiedUsersByRole(Role.STUDENT, pattern).stream()
+                .map(this::toStudentVerificationResponse)
+                .toList();
+    }
+
+    @Override
     @Transactional
     public StudentVerificationResponse verifyStudentByAdmin(long studentId) {
         User student = userRepository.findById(studentId)

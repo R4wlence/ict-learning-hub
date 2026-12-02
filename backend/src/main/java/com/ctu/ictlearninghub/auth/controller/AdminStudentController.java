@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -24,6 +25,12 @@ public class AdminStudentController {
     @GetMapping("/pending")
     public List<StudentVerificationResponse> getPendingStudents() {
         return authService.getPendingStudents();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/search")
+    public List<StudentVerificationResponse> searchStudents(@RequestParam String query) {
+        return authService.searchStudents(query);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
