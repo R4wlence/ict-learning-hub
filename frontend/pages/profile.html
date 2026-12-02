@@ -38,6 +38,24 @@
         </div>
       </div>
 
+      <form id="profilePictureForm" class="profile-picture-form">
+        <div class="form-group">
+          <label for="profilePictureFile">Upload profile picture</label>
+          <input
+            id="profilePictureFile"
+            name="file"
+            type="file"
+            accept=".jpg,.jpeg,image/jpeg"
+            aria-describedby="profilePictureHelp"
+            required
+          >
+          <p id="profilePictureHelp" class="form-help">
+            Choose a JPEG or JPG image no larger than 5 MB.
+          </p>
+        </div>
+        <button id="saveProfilePictureBtn" class="btn-small" type="submit">Upload picture</button>
+      </form>
+
       <div class="info-row"><strong>Full Name:</strong> <span id="fullName">Loading...</span></div>
       <div class="info-row"><strong>Student ID:</strong> <span id="studentId">Loading...</span></div>
       <div class="info-row"><strong>Email:</strong> <span id="email">Loading...</span></div>

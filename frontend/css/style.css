@@ -469,6 +469,30 @@ button.btn-danger:hover {
   font-weight: bold;
 }
 
+.profile-picture-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  max-width: 640px;
+  margin-bottom: 20px;
+}
+
+.profile-picture-form .form-group {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.profile-picture-form button {
+  flex: 0 0 auto;
+  margin-bottom: 1px;
+}
+
+.form-help {
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 13px;
+}
+
 @media (max-width: 720px) {
   .landing-container {
     margin-top: 20px;
@@ -509,6 +533,11 @@ button.btn-danger:hover {
 
   .card-row {
     grid-template-columns: 1fr;
+  }
+
+  .profile-picture-form {
+    align-items: stretch;
+    flex-direction: column;
   }
 }
 
