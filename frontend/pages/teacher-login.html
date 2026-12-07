@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Sign In - CTU Main ICT Learning Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="auth-box">
+    <h1>Teacher Sign In</h1>
+    <p class="subtitle">Sign in to manage your classes and track student learning.</p>
+    <div id="alertBox" class="alert" role="status" aria-live="polite"></div>
+    <form id="loginForm" data-endpoint="/api/auth/teacher/login">
+      <div class="form-group">
+        <label for="email">Teacher Email</label>
+        <input type="email" id="email" maxlength="50" required autocomplete="username" placeholder="teacher@example.com">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" required autocomplete="current-password" placeholder="Enter your password">
+      </div>
+      <button type="submit">Sign In</button>
+    </form>
+    <div class="links">
+      <p>Need an account? <a href="teacher-register.html">Register as a teacher</a></p>
+      <p style="margin-top: 8px;"><a href="../index.html">&larr; Back to learner sign in</a></p>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/login.js"></script>
+</body>
+</html>

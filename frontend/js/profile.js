@@ -115,6 +115,15 @@ async function loadProfile() {
     document.getElementById("email").textContent = user.email;
     document.getElementById("yearLevel").textContent = formatYearLevel(user.yearLevel);
     document.getElementById("role").textContent = user.role;
+    if (user.role === "TEACHER") {
+      document.getElementById("profilePictureForm").style.display = "none";
+      document.getElementById("profilePictureLabel").style.display = "none";
+      document.getElementById("studentIdRow").style.display = "none";
+      document.getElementById("yearLevelRow").style.display = "none";
+      document.querySelectorAll("[data-student-only]").forEach(link => {
+        link.style.display = "none";
+      });
+    }
     renderProfilePicture(user.profilePictureUrl, user.fullName);
   } catch (error) {
     showMessage("alertBox", error.message, "error");

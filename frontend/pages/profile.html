@@ -13,8 +13,8 @@
     <div>
       <a href="dashboard.html">Dashboard</a>
       <a href="materials.html">Learning Materials</a>
-      <a href="notes.html">My Notes</a>
-      <a href="messages.html">Messages</a>
+      <a href="notes.html" data-student-only>My Notes</a>
+      <a href="messages.html" data-student-only>Messages</a>
       <a href="profile.html">My Profile</a>
       <button id="logoutBtn" class="btn-danger" style="margin-left: 16px;">Log Out</button>
     </div>
@@ -39,11 +39,11 @@
         </div>
         <div>
           <h3 id="profileName">Loading...</h3>
-          <p class="subtitle">Profile picture</p>
+          <p id="profilePictureLabel" class="subtitle">Profile picture</p>
         </div>
       </div>
 
-      <div class="profile-picture-form">
+      <div id="profilePictureForm" class="profile-picture-form">
         <div class="form-group">
           <label for="profilePictureInput">Upload profile picture</label>
           <input
@@ -61,9 +61,9 @@
       </div>
 
       <div class="info-row"><strong>Full Name:</strong> <span id="fullName">Loading...</span></div>
-      <div class="info-row"><strong>Student ID:</strong> <span id="studentId">Loading...</span></div>
+      <div id="studentIdRow" class="info-row"><strong>Student ID:</strong> <span id="studentId">Loading...</span></div>
       <div class="info-row"><strong>Email:</strong> <span id="email">Loading...</span></div>
-      <div class="info-row"><strong>Year Level:</strong> <span id="yearLevel" class="badge">Loading...</span></div>
+      <div id="yearLevelRow" class="info-row"><strong>Year Level:</strong> <span id="yearLevel" class="badge">Loading...</span></div>
       <div class="info-row"><strong>Account Role:</strong> <span id="role" class="badge">Loading...</span></div>
     </div>
   </div>

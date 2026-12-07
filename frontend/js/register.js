@@ -10,7 +10,6 @@ document.getElementById("registerForm").addEventListener("submit", async functio
     yearLevel: Number(document.getElementById("yearLevel").value),
     password: document.getElementById("password").value
   };
-
   try {
     const res = await apiRequest("/api/auth/register", {
       method: "POST",

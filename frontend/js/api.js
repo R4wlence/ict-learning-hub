@@ -105,17 +105,22 @@ async function apiRequest(endpoint, options = {}) {
 }
 
 // Shared login function used by both index.js and login.js
-async function loginUser(email, password, alertBoxId) {
+async function loginUser(email, password, alertBoxId, endpoint = "/api/auth/login") {
   try {
-    const authResponse = await apiRequest("/api/auth/login", {
+    const authResponse = await apiRequest(endpoint, {
       method: "POST",
       body: JSON.stringify({ email: email, password: password })
     });
 
     saveSession(authResponse);
-    window.location.href = "/pages/profile.html";
+    window.location.href = authResponse.role === "TEACHER"
+      ? "/pages/dashboard.html"
+      : "/pages/profile.html";
   } catch (error) {
-    showMessage(alertBoxId, error.message, "error");
+    const message = endpoint === "/api/auth/teacher/login" && error.message === "Account is not verified"
+      ? "Your teacher account is awaiting administrator approval."
+      : error.message;
+    showMessage(alertBoxId, message, "error");
   }
 }
 

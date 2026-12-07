@@ -7,6 +7,7 @@ const PROGRESS_API = "/api/progress";
 
 const currentUser = getCurrentUser();
 const isAdmin = currentUser && currentUser.role === "ADMIN";
+const isTeacher = currentUser && currentUser.role === "TEACHER";
 
 let allSubjects = [];
 let currentSubjectMaterials = [];
@@ -17,8 +18,22 @@ let activeSubject = null;
 if (isAdmin) {
   document.getElementById("adminPanel").style.display = "block";
 }
+if (isTeacher) {
+  document.querySelectorAll("[data-student-only]").forEach(link => {
+    link.style.display = "none";
+  });
+}
 
 async function initMaterialsPage() {
+  if (isTeacher) {
+    document.getElementById("teacherMaterialsPanel").style.display = "block";
+    document.getElementById("bookmarksCard").style.display = "none";
+    document.getElementById("subjectsCard").style.display = "none";
+    await loadSubjects();
+    await loadTeacherSubmissions();
+    return;
+  }
+
   await Promise.all([loadBookmarks(), loadRecentProgress()]);
   await loadSubjects();
 }
@@ -112,11 +127,50 @@ function renderSubjects() {
 document.getElementById("yearFilter").addEventListener("change", renderSubjects);
 
 function populateSubjectDropdown() {
-  const select = document.getElementById("materialSubjectId");
-  if (!select) return;
-  select.innerHTML = allSubjects.map(s =>
+  const options = allSubjects.map(s =>
     `<option value="${s.id}">${escapeHtml(s.code)} - ${escapeHtml(s.title)}</option>`
   ).join("");
+  const adminSelect = document.getElementById("materialSubjectId");
+  const teacherSelect = document.getElementById("teacherMaterialSubjectId");
+  if (adminSelect) adminSelect.innerHTML = options;
+  if (teacherSelect) {
+    teacherSelect.innerHTML = options || "<option value=''>No subjects available</option>";
+    teacherSelect.disabled = allSubjects.length === 0;
+    document.querySelector("#teacherMaterialForm button[type='submit']").disabled = allSubjects.length === 0;
+  }
+}
+
+async function loadTeacherSubmissions() {
+  const container = document.getElementById("teacherMaterialSubmissions");
+  container.textContent = "Loading submissions...";
+  try {
+    const submissions = await apiRequest("/api/teacher/materials", { method: "GET" });
+    if (!submissions || submissions.length === 0) {
+      container.innerHTML = "<p class='muted-text'>You have not submitted any materials yet.</p>";
+      return;
+    }
+
+    container.innerHTML = submissions.map(material => {
+      const subject = allSubjects.find(item => item.id === material.subjectId);
+      return `
+        <div class="material-item">
+          <div>
+            <strong>${escapeHtml(material.title)}</strong>
+            <span class="badge ${material.approved ? "badge-done" : ""}" style="margin-left: 8px;">
+              ${material.approved ? "Approved" : "Pending admin approval"}
+            </span>
+            <div class="meta-text" style="margin: 4px 0 0;">
+              ${subject ? escapeHtml(subject.code + " - " + subject.title) : `Subject #${material.subjectId}`}
+              ${material.createdAt ? ` &bull; Submitted ${new Date(material.createdAt).toLocaleDateString()}` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  } catch (error) {
+    container.innerHTML = "";
+    showMessage("alertBox", error.message, "error");
+  }
 }
 
 // 4. Load Materials for a Selected Subject (GET /api/material/subject/{subjectId})
@@ -323,6 +377,30 @@ function resetMaterialForm() {
 }
 
 document.getElementById("cancelMaterialEdit").addEventListener("click", resetMaterialForm);
+
+document.getElementById("teacherMaterialForm").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  const payload = {
+    subjectId: Number(document.getElementById("teacherMaterialSubjectId").value),
+    title: document.getElementById("teacherMaterialTitle").value.trim(),
+    orderIndex: Number(document.getElementById("teacherMaterialOrder").value),
+    fileUrl: document.getElementById("teacherMaterialFileUrl").value.trim(),
+    contentBody: document.getElementById("teacherMaterialContent").value.trim(),
+    allowDownload: document.getElementById("teacherMaterialAllowDownload").checked
+  };
+  try {
+    await apiRequest("/api/teacher/materials", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    this.reset();
+    document.getElementById("teacherMaterialOrder").value = "1";
+    showMessage("alertBox", "Material submitted. It will be available to students after admin approval.", "success");
+    await loadTeacherSubmissions();
+  } catch (error) {
+    showMessage("alertBox", error.message, "error");
+  }
+});
 
 async function deleteMaterial(materialId) {
   if (!confirm("Delete this learning material?")) return;

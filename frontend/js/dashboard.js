@@ -6,15 +6,30 @@ const SEARCH_API = "/api/search";
 const SEARCH_PARAM = "q"; // Change to "query" if your SearchController uses @RequestParam String query
 const PROGRESS_API = "/api/progress";
 const ADMIN_STUDENTS_API = "/api/admin/students";
+const ADMIN_TEACHERS_API = "/api/admin/teachers";
+const ADMIN_MATERIALS_API = "/api/admin/materials";
 
 const currentUser = getCurrentUser();
 const isAdmin = currentUser && currentUser.role === "ADMIN";
+const isTeacher = currentUser && currentUser.role === "TEACHER";
 
 let adminAnnouncements = [];
+let teacherClasses = [];
 
 if (isAdmin) {
   document.getElementById("adminAnnouncementPanel").style.display = "grid";
   document.getElementById("adminStudentVerificationPanel").style.display = "grid";
+  document.getElementById("adminTeacherVerificationPanel").style.display = "grid";
+  document.getElementById("adminMaterialReviewPanel").style.display = "grid";
+}
+if (isTeacher) {
+  document.getElementById("teacherPanel").style.display = "block";
+  document.getElementById("learnerDashboardSummary").style.display = "none";
+  document.getElementById("learnerDashboardSearch").style.display = "none";
+  document.getElementById("learnerDashboardContent").style.display = "none";
+  document.querySelectorAll("[data-student-only]").forEach(link => {
+    link.style.display = "none";
+  });
 }
 
 function formatDateTime(value) {
@@ -31,7 +46,12 @@ async function initDashboardPage() {
     document.getElementById("welcomeHeading").textContent =
       "Welcome back, " + (currentUser.fullName || "Learner") + "!";
     document.getElementById("welcomeYearBadge").textContent =
-      isAdmin ? "Administrator" : formatYearLevel(currentUser.yearLevel);
+      isTeacher ? "Teacher" : isAdmin ? "Administrator" : formatYearLevel(currentUser.yearLevel);
+  }
+
+  if (isTeacher) {
+    await loadTeacherClasses();
+    return;
   }
 
   await loadDashboardData();
@@ -40,6 +60,164 @@ async function initDashboardPage() {
   if (isAdmin) {
     await loadAdminAnnouncements();
     await loadPendingStudents();
+    await loadPendingTeachers();
+    await loadPendingMaterials();
+  }
+}
+
+async function loadTeacherClasses() {
+  const container = document.getElementById("teacherClassesList");
+  container.textContent = "Loading classes...";
+  try {
+    teacherClasses = await apiRequest("/api/teacher/classes", { method: "GET" });
+    renderTeacherClasses();
+  } catch (error) {
+    container.innerHTML = "";
+    showMessage("alertBox", error.message, "error");
+  }
+}
+
+function renderTeacherClasses() {
+  const container = document.getElementById("teacherClassesList");
+  if (!teacherClasses || teacherClasses.length === 0) {
+    container.innerHTML = "<p class='muted-text'>You have not created any classes yet.</p>";
+    return;
+  }
+
+  container.innerHTML = teacherClasses.map(teacherClass => `
+    <article class="announcement-card" style="margin-top: 12px;">
+      <div class="toolbar">
+        <div>
+          <h3>${escapeHtml(teacherClass.name)}</h3>
+          <p class="meta-text" style="margin-bottom: 0;">${escapeHtml(teacherClass.description || "No description")}</p>
+        </div>
+        <span class="badge">${(teacherClass.students || []).length} students</span>
+      </div>
+      <form class="teacher-add-student-form" data-class-id="${teacherClass.id}">
+        <div class="toolbar" style="margin-bottom: 12px;">
+          <div class="form-group" style="flex: 1; min-width: 180px; margin-bottom: 0;">
+            <label for="student-id-${teacherClass.id}">Add student by Student ID</label>
+            <input id="student-id-${teacherClass.id}" name="studentId" maxlength="50" required placeholder="Enter verified student ID">
+          </div>
+          <button type="submit" class="btn-small" style="align-self: flex-end;">Add Student</button>
+        </div>
+      </form>
+      ${(teacherClass.students || []).length === 0
+        ? "<p class='muted-text'>No students in this class yet.</p>"
+        : `<div>${teacherClass.students.map(student => `
+          <div class="material-item">
+            <div>
+              <strong>${escapeHtml(student.fullName)}</strong>
+              <div class="meta-text" style="margin: 4px 0 0;">Student ID: ${escapeHtml(student.studentId)}</div>
+              <div class="meta-text" style="margin: 0;">${escapeHtml(student.email)}</div>
+            </div>
+            <div class="btn-group" style="margin-top: 0;">
+              <button type="button" class="btn-small" data-action="progress" data-class-id="${teacherClass.id}" data-student-id="${escapeHtml(student.studentId)}">View Progress</button>
+              <button type="button" class="btn-small btn-outline" data-action="remove-student" data-class-id="${teacherClass.id}" data-student-id="${escapeHtml(student.studentId)}">Remove</button>
+            </div>
+          </div>
+        `).join("")}</div>`}
+    </article>
+  `).join("");
+}
+
+document.getElementById("teacherClassForm").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  const payload = {
+    name: document.getElementById("teacherClassName").value.trim(),
+    description: document.getElementById("teacherClassDescription").value.trim()
+  };
+  try {
+    await apiRequest("/api/teacher/classes", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    this.reset();
+    showMessage("alertBox", "Class created.", "success");
+    await loadTeacherClasses();
+  } catch (error) {
+    showMessage("alertBox", error.message, "error");
+  }
+});
+
+document.getElementById("refreshTeacherClasses").addEventListener("click", loadTeacherClasses);
+
+document.getElementById("teacherClassesList").addEventListener("submit", async function (event) {
+  const form = event.target.closest(".teacher-add-student-form");
+  if (!form) return;
+  event.preventDefault();
+  const classId = form.dataset.classId;
+  const studentId = form.elements.studentId.value.trim();
+  try {
+    await apiRequest(`/api/teacher/classes/${classId}/students`, {
+      method: "POST",
+      body: JSON.stringify({ studentId: studentId })
+    });
+    showMessage("alertBox", "Student added to class.", "success");
+    await loadTeacherClasses();
+  } catch (error) {
+    showMessage("alertBox", error.message, "error");
+  }
+});
+
+document.getElementById("teacherClassesList").addEventListener("click", async function (event) {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  const classId = button.dataset.classId;
+  const studentId = button.dataset.studentId;
+  if (button.dataset.action === "progress") {
+    await loadTeacherStudentProgress(classId, studentId);
+  } else if (button.dataset.action === "remove-student") {
+    if (!confirm(`Remove ${studentId} from this class?`)) return;
+    try {
+      await apiRequest(`/api/teacher/classes/${classId}/students/${encodeURIComponent(studentId)}`, {
+        method: "DELETE"
+      });
+      showMessage("alertBox", "Student removed from class.", "success");
+      document.getElementById("teacherProgressPanel").style.display = "none";
+      await loadTeacherClasses();
+    } catch (error) {
+      showMessage("alertBox", error.message, "error");
+    }
+  }
+});
+
+async function loadTeacherStudentProgress(classId, studentId) {
+  const panel = document.getElementById("teacherProgressPanel");
+  const container = document.getElementById("teacherStudentProgress");
+  panel.style.display = "block";
+  document.getElementById("teacherProgressHeading").textContent = `Progress for ${studentId}`;
+  container.innerHTML = "<p class='muted-text'>Loading student progress...</p>";
+  try {
+    const result = await apiRequest(
+      `/api/teacher/classes/${classId}/students/${encodeURIComponent(studentId)}/progress`,
+      { method: "GET" }
+    );
+    document.getElementById("teacherProgressHeading").textContent =
+      `Progress for ${result.fullName} (${result.studentId})`;
+    const progress = result.progress || [];
+    if (progress.length === 0) {
+      container.innerHTML = "<p class='muted-text'>This student has not started any learning materials.</p>";
+      return;
+    }
+    container.innerHTML = progress.map(item => `
+      <div class="material-item">
+        <div>
+          <strong>${escapeHtml(item.materialTitle || `Material #${item.materialId}`)}</strong>
+          <span class="badge ${item.completed ? "badge-done" : ""}" style="margin-left: 8px;">
+            ${item.completed ? "Completed" : "In Progress"}
+          </span>
+          <div class="meta-text" style="margin: 4px 0 0;">
+            Last opened: ${formatDateTime(item.lastAccessedAt)}
+            ${item.lastPosition != null ? ` &bull; Position: ${item.lastPosition}` : ""}
+          </div>
+          ${item.completedAt ? `<div class="meta-text" style="margin: 0;">Completed: ${formatDateTime(item.completedAt)}</div>` : ""}
+        </div>
+      </div>
+    `).join("");
+  } catch (error) {
+    container.innerHTML = "";
+    showMessage("alertBox", error.message, "error");
   }
 }
 
@@ -302,6 +480,112 @@ async function removePendingStudent(userId) {
 }
 
 document.getElementById("refreshPendingStudents").addEventListener("click", loadPendingStudents);
+
+async function loadPendingTeachers() {
+  const container = document.getElementById("pendingTeachersList");
+  container.textContent = "Loading pending teachers...";
+  try {
+    const teachers = await apiRequest(`${ADMIN_TEACHERS_API}/pending`, { method: "GET" });
+    if (!teachers || teachers.length === 0) {
+      container.innerHTML = "<p class='muted-text'>No teacher accounts are waiting for approval.</p>";
+      return;
+    }
+
+    container.innerHTML = teachers.map(teacher => `
+      <div class="announcement-card" style="margin-top: 10px;">
+        <div class="toolbar" style="margin-bottom: 0;">
+          <div>
+            <strong>${escapeHtml(teacher.fullName)}</strong>
+            <p class="meta-text" style="margin: 4px 0 0;">${escapeHtml(teacher.email)}</p>
+          </div>
+          <div class="btn-group" style="margin-top: 0;">
+            <button type="button" class="btn-small" data-teacher-action="verify" data-teacher-id="${teacher.userId}">Activate Account</button>
+            <button type="button" class="btn-small btn-danger" data-teacher-action="remove" data-teacher-id="${teacher.userId}">Remove Request</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  } catch (error) {
+    container.innerHTML = "";
+    showMessage("alertBox", error.message, "error");
+  }
+}
+
+document.getElementById("refreshPendingTeachers").addEventListener("click", loadPendingTeachers);
+document.getElementById("pendingTeachersList").addEventListener("click", async function (event) {
+  const button = event.target.closest("button[data-teacher-action]");
+  if (!button || !isAdmin) return;
+  const teacherId = button.dataset.teacherId;
+  const action = button.dataset.teacherAction;
+  if (action === "remove" && !confirm("Permanently remove this pending teacher account?")) return;
+  try {
+    if (action === "verify") {
+      await apiRequest(`${ADMIN_TEACHERS_API}/${teacherId}/verify`, { method: "PATCH" });
+      showMessage("alertBox", "Teacher account activated. The teacher can now sign in.", "success");
+    } else {
+      await apiRequest(`${ADMIN_TEACHERS_API}/${teacherId}`, { method: "DELETE" });
+      showMessage("alertBox", "Pending teacher account removed.", "success");
+    }
+    await loadPendingTeachers();
+  } catch (error) {
+    showMessage("alertBox", error.message, "error");
+  }
+});
+
+async function loadPendingMaterials() {
+  const container = document.getElementById("pendingMaterialsList");
+  container.textContent = "Loading pending materials...";
+  try {
+    const materials = await apiRequest(`${ADMIN_MATERIALS_API}/pending`, { method: "GET" });
+    if (!materials || materials.length === 0) {
+      container.innerHTML = "<p class='muted-text'>No teacher materials are waiting for approval.</p>";
+      return;
+    }
+
+    container.innerHTML = materials.map(material => `
+      <article class="announcement-card" style="margin-top: 10px;">
+        <div class="toolbar">
+          <div>
+            <strong>${escapeHtml(material.title)}</strong>
+            <div class="meta-text" style="margin: 4px 0 0;">
+              Subject #${material.subjectId} &bull; Submitted by ${escapeHtml(material.submittedByName || "Teacher")}
+            </div>
+            <div class="meta-text" style="margin: 0;">${escapeHtml(material.fileUrl || "No file URL")}</div>
+          </div>
+          <div class="btn-group" style="margin-top: 0;">
+            <button type="button" class="btn-small" data-material-action="approve" data-material-id="${material.id}">Approve</button>
+            <button type="button" class="btn-small btn-danger" data-material-action="reject" data-material-id="${material.id}">Reject</button>
+          </div>
+        </div>
+        ${material.contentBody ? `<p style="white-space: pre-wrap; margin: 8px 0 0;">${escapeHtml(material.contentBody)}</p>` : ""}
+      </article>
+    `).join("");
+  } catch (error) {
+    container.innerHTML = "";
+    showMessage("alertBox", error.message, "error");
+  }
+}
+
+document.getElementById("refreshPendingMaterials").addEventListener("click", loadPendingMaterials);
+document.getElementById("pendingMaterialsList").addEventListener("click", async function (event) {
+  const button = event.target.closest("button[data-material-action]");
+  if (!button || !isAdmin) return;
+  const materialId = button.dataset.materialId;
+  const action = button.dataset.materialAction;
+  if (action === "reject" && !confirm("Reject and remove this pending material?")) return;
+  try {
+    if (action === "approve") {
+      await apiRequest(`${ADMIN_MATERIALS_API}/${materialId}/approve`, { method: "PATCH" });
+      showMessage("alertBox", "Material approved and published.", "success");
+    } else {
+      await apiRequest(`${ADMIN_MATERIALS_API}/${materialId}/pending`, { method: "DELETE" });
+      showMessage("alertBox", "Pending material rejected.", "success");
+    }
+    await loadPendingMaterials();
+  } catch (error) {
+    showMessage("alertBox", error.message, "error");
+  }
+});
 
 // ==========================================
 // 5. ADMIN: ANNOUNCEMENT CRUD

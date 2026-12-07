@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Registration - CTU Main ICT Learning Hub</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="auth-box">
+    <h1>Teacher Registration</h1>
+    <p class="subtitle">Create a teacher account. An administrator must review and activate it before you can sign in.</p>
+    <div id="alertBox" class="alert" role="status" aria-live="polite"></div>
+    <form id="teacherRegisterForm">
+      <div class="form-group">
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" maxlength="50" required autocomplete="name" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label for="email">Teacher Email</label>
+        <input type="email" id="email" maxlength="50" required autocomplete="email" placeholder="teacher@example.com">
+      </div>
+      <div class="form-group">
+        <label for="password">Password (8 to 72 characters)</label>
+        <input type="password" id="password" minlength="8" maxlength="72" required autocomplete="new-password" placeholder="Create a strong password">
+      </div>
+      <button type="submit">Create Teacher Account</button>
+    </form>
+    <div class="links">
+      <p>Already registered? <a href="teacher-login.html">Teacher sign in</a></p>
+      <p style="margin-top: 8px;"><a href="register.html">Register as a student instead</a></p>
+    </div>
+  </div>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/teacher-register.js"></script>
+</body>
+</html>

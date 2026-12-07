@@ -13,9 +13,9 @@
     <div>
       <a href="dashboard.html">Dashboard</a>
       <a href="materials.html">Learning Materials</a>
-      <a href="quizzes.html">Quizzes</a>
-      <a href="notes.html">My Notes</a>
-      <a href="messages.html">Messages</a>
+      <a href="quizzes.html" data-student-only>Quizzes</a>
+      <a href="notes.html" data-student-only>My Notes</a>
+      <a href="messages.html" data-student-only>Messages</a>
       <a href="profile.html">My Profile</a>
       <button id="logoutBtn" class="btn-danger" style="margin-left: 16px;">Log Out</button>
     </div>
@@ -23,6 +23,37 @@
 
   <main class="container dashboard-container">
     <div id="alertBox" class="alert"></div>
+
+    <!-- TEACHER ONLY: Class and student progress management -->
+    <section id="teacherPanel" class="card" style="display: none;">
+      <div class="toolbar">
+        <div>
+          <h2>My Classes</h2>
+          <p class="subtitle" style="margin-bottom: 0;">Create classes, add verified students by student ID, and review their learning progress.</p>
+        </div>
+        <button type="button" id="refreshTeacherClasses" class="btn-small btn-outline">Refresh Classes</button>
+      </div>
+
+      <form id="teacherClassForm">
+        <div class="toolbar">
+          <div class="form-group" style="flex: 1; min-width: 200px;">
+            <label for="teacherClassName">Class Name</label>
+            <input type="text" id="teacherClassName" maxlength="100" required placeholder="ICT 1A">
+          </div>
+          <div class="form-group" style="flex: 2; min-width: 220px;">
+            <label for="teacherClassDescription">Description (optional)</label>
+            <input type="text" id="teacherClassDescription" maxlength="2000" placeholder="First-year ICT class">
+          </div>
+          <button type="submit" class="btn-small" style="align-self: flex-end;">Create Class</button>
+        </div>
+      </form>
+
+      <div id="teacherClassesList">Loading classes...</div>
+      <section id="teacherProgressPanel" style="display: none; margin-top: 20px;">
+        <h3 id="teacherProgressHeading">Student Progress</h3>
+        <div id="teacherStudentProgress"></div>
+      </section>
+    </section>
 
     <!-- ADMIN ONLY: Student Verification -->
     <div id="adminStudentVerificationPanel" class="dashboard-admin-panel" style="display: none;">
@@ -35,6 +66,34 @@
           <button type="button" id="refreshPendingStudents" class="btn-small btn-outline">Refresh</button>
         </div>
         <div id="pendingStudentsList">Loading pending students...</div>
+      </div>
+    </div>
+
+    <!-- ADMIN ONLY: Teacher account review -->
+    <div id="adminTeacherVerificationPanel" class="dashboard-admin-panel" style="display: none;">
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <h2>Admin: Review Teacher Accounts</h2>
+            <p class="subtitle" style="margin-bottom: 0;">Activate pending teacher accounts or remove requests.</p>
+          </div>
+          <button type="button" id="refreshPendingTeachers" class="btn-small btn-outline">Refresh</button>
+        </div>
+        <div id="pendingTeachersList">Loading pending teachers...</div>
+      </div>
+    </div>
+
+    <!-- ADMIN ONLY: Teacher material review -->
+    <div id="adminMaterialReviewPanel" class="dashboard-admin-panel" style="display: none;">
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <h2>Admin: Review Teacher Materials</h2>
+            <p class="subtitle" style="margin-bottom: 0;">Approve submissions to publish them for students, or reject them.</p>
+          </div>
+          <button type="button" id="refreshPendingMaterials" class="btn-small btn-outline">Refresh</button>
+        </div>
+        <div id="pendingMaterialsList">Loading pending materials...</div>
       </div>
     </div>
 
@@ -96,7 +155,7 @@
     </div>
 
     <!-- WELCOME & PROGRESS SUMMARY -->
-    <section class="card dashboard-summary">
+    <section id="learnerDashboardSummary" class="card dashboard-summary">
       <div class="toolbar">
         <div>
           <h1 id="welcomeHeading">Welcome back!</h1>
@@ -139,7 +198,7 @@
     </section>
 
     <!-- GLOBAL SEARCH BAR -->
-    <section class="card dashboard-search-card">
+    <section id="learnerDashboardSearch" class="card dashboard-search-card">
       <h2>Search the Learning Hub</h2>
       <p class="subtitle">Find subjects, lessons, quizzes, or study notes by keyword.</p>
 
@@ -153,7 +212,7 @@
       <div id="searchResultsContainer" style="display: none;"></div>
     </section>
 
-    <div class="dashboard-content-grid">
+    <div id="learnerDashboardContent" class="dashboard-content-grid">
       <!-- ANNOUNCEMENTS FEED -->
       <section class="card">
         <h2>Announcements</h2>

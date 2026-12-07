@@ -13,8 +13,8 @@
     <div>
       <a href="dashboard.html">Dashboard</a>
       <a href="materials.html">Learning Materials</a>
-      <a href="notes.html">My Notes</a>
-      <a href="messages.html">Messages</a>
+      <a href="notes.html" data-student-only>My Notes</a>
+      <a href="messages.html" data-student-only>Messages</a>
       <a href="profile.html">My Profile</a>
       <button id="logoutBtn" class="btn-danger" style="margin-left: 16px;">Log Out</button>
     </div>
@@ -112,15 +112,55 @@
       </div>
     </div>
 
+    <!-- TEACHER ONLY: Submit materials for administrator approval -->
+    <div id="teacherMaterialsPanel" class="card" style="display: none;">
+      <h2>Submit Learning Material</h2>
+      <p class="subtitle">Materials are only visible to students after an administrator approves them.</p>
+      <form id="teacherMaterialForm">
+        <div class="toolbar">
+          <div class="form-group" style="flex: 2; min-width: 200px;">
+            <label for="teacherMaterialSubjectId">Subject</label>
+            <select id="teacherMaterialSubjectId" required></select>
+          </div>
+          <div class="form-group" style="flex: 2; min-width: 200px;">
+            <label for="teacherMaterialTitle">Material Title</label>
+            <input type="text" id="teacherMaterialTitle" maxlength="100" required placeholder="Module 1: Number Systems">
+          </div>
+          <div class="form-group" style="flex: 1; min-width: 110px;">
+            <label for="teacherMaterialOrder">Order #</label>
+            <input type="number" id="teacherMaterialOrder" min="1" value="1" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="teacherMaterialFileUrl">File or Video URL</label>
+          <input type="url" id="teacherMaterialFileUrl" maxlength="2048" required placeholder="https://example.com/lesson.pdf">
+        </div>
+        <div class="form-group">
+          <label for="teacherMaterialContent">Lesson Content / Summary (optional)</label>
+          <textarea id="teacherMaterialContent" rows="4" placeholder="Write a short lesson summary..."></textarea>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="teacherMaterialAllowDownload">
+          <label for="teacherMaterialAllowDownload" style="margin: 0;">Allow students to download this file</label>
+        </div>
+        <button type="submit" class="btn-small">Submit for Approval</button>
+      </form>
+
+      <div style="margin-top: 24px;">
+        <h3>My Material Submissions</h3>
+        <div id="teacherMaterialSubmissions">Loading submissions...</div>
+      </div>
+    </div>
+
     <!-- MY BOOKMARKS SECTION -->
-    <div class="card">
+    <div id="bookmarksCard" class="card">
       <h2>My Bookmarked Lessons</h2>
       <p class="subtitle">Quick access to lessons and modules you saved for review.</p>
       <div id="bookmarksList">Loading bookmarks...</div>
     </div>
 
     <!-- SUBJECTS SECTION -->
-    <div class="card">
+    <div id="subjectsCard" class="card">
       <div class="toolbar">
         <div>
           <h2>Available Subjects</h2>
