@@ -3,6 +3,7 @@ package com.ctu.ictlearninghub.auth.service.m2service.m2impl;
 import com.ctu.ictlearninghub.auth.dto.m2dto.MaterialRequest;
 import com.ctu.ictlearninghub.auth.dto.m2dto.MaterialResponse;
 import com.ctu.ictlearninghub.auth.entity.authentity.User;
+import com.ctu.ictlearninghub.auth.entity.enums.Role;
 import com.ctu.ictlearninghub.auth.entity.m2entity.LearningMaterial;
 import com.ctu.ictlearninghub.auth.entity.m2entity.Subject;
 import com.ctu.ictlearninghub.auth.repository.m2repo.LearningMaterialRepository;
@@ -43,7 +44,7 @@ public class LearningMaterialServiceImpl implements LearningMaterialService {
                 .orElseThrow(this::subjectNotFound);
         validateSubjectAccess(currentUser, subject);
 
-        List<LearningMaterial> materials = lmRepo.findBySubjectIdOrderByOrderIndexAsc(subjectId);
+        List<LearningMaterial> materials = lmRepo.findBySubjectIdAndApprovedTrueOrderByOrderIndexAsc(subjectId);
         return materials.stream()
                 .map(this::toResponse)
                 .toList();
@@ -51,7 +52,7 @@ public class LearningMaterialServiceImpl implements LearningMaterialService {
 
     @Override
     public MaterialResponse getMaterialById(Long id, User currentUser) {
-        LearningMaterial material = findMaterial(id);
+        LearningMaterial material = findApprovedMaterial(id);
         validateSubjectAccess(currentUser, material.getSubject());
         return toResponse(material);
     }
@@ -71,10 +72,70 @@ public class LearningMaterialServiceImpl implements LearningMaterialService {
         material.setFileUrl(request.getFileUrl().trim());
         material.setAllowDownload(request.isAllowDownload());
         material.setOrderIndex(request.getOrderIndex());
+        material.setApproved(true);
 
         LearningMaterial saved = lmRepo.save(material);
         notificationService.notifyNewMaterial(saved);
         return toResponse(saved);
+    }
+
+    @Override
+    @Transactional
+    public MaterialResponse submitMaterial(MaterialRequest request, User teacher) {
+        validateRequest(request);
+        if (teacher == null || teacher.getRole() != Role.TEACHER) {
+            throw new AccountNotVerifiedException(HttpStatus.FORBIDDEN.value(),
+                    "Only teachers can submit learning materials", Collections.emptyMap());
+        }
+        Subject subject = subRepo.findById(request.getSubjectId())
+                .orElseThrow(this::subjectNotFound);
+        LearningMaterial material = new LearningMaterial();
+        material.setSubject(subject);
+        material.setTitle(request.getTitle().trim());
+        material.setContentBody(request.getContentBody());
+        material.setFileUrl(request.getFileUrl().trim());
+        material.setAllowDownload(request.isAllowDownload());
+        material.setOrderIndex(request.getOrderIndex());
+        material.setCreatedBy(teacher);
+        material.setApproved(false);
+        return toResponse(lmRepo.save(material));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<MaterialResponse> getPendingMaterials() {
+        return lmRepo.findByApprovedFalseOrderByCreatedAtAsc().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<MaterialResponse> getSubmittedMaterials(User teacher) {
+        return lmRepo.findByCreatedBy_IdOrderByCreatedAtDesc(teacher.getId()).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public MaterialResponse approveMaterial(Long id) {
+        LearningMaterial material = lmRepo.findById(id)
+                .filter(candidate -> !candidate.isApproved())
+                .orElseThrow(this::materialNotFound);
+        material.setApproved(true);
+        LearningMaterial approvedMaterial = lmRepo.save(material);
+        notificationService.notifyNewMaterial(approvedMaterial);
+        return toResponse(approvedMaterial);
+    }
+
+    @Override
+    @Transactional
+    public void rejectPendingMaterial(Long id) {
+        LearningMaterial material = lmRepo.findById(id)
+                .filter(candidate -> !candidate.isApproved())
+                .orElseThrow(this::materialNotFound);
+        lmRepo.delete(material);
     }
 
     @Override
@@ -97,13 +158,13 @@ public class LearningMaterialServiceImpl implements LearningMaterialService {
 
     @Override
     public void deleteMaterial(Long id) {
-        LearningMaterial material = findMaterial(id);
+        LearningMaterial material = findApprovedMaterial(id);
         lmRepo.delete(material);
     }
 
     @Override
     public Resource getDownloadableFile(Long id, User currentUser) {
-        LearningMaterial material = findMaterial(id);
+        LearningMaterial material = findApprovedMaterial(id);
         validateSubjectAccess(currentUser, material.getSubject());
 
         if (!material.isAllowDownload()) {
@@ -153,9 +214,16 @@ public class LearningMaterialServiceImpl implements LearningMaterialService {
                 .orElseThrow(this::materialNotFound);
     }
 
+    private LearningMaterial findApprovedMaterial(Long id) {
+        return lmRepo.findByIdAndApprovedTrue(id)
+                .orElseThrow(this::materialNotFound);
+    }
+
     private void validateSubjectAccess(User currentUser, Subject subject) {
         if (currentUser == null
-                || !currentUser.getYearLevel().canAccess(subject.getYearLevel())) {
+                || (currentUser.getRole() == Role.STUDENT
+                && (currentUser.getYearLevel() == null
+                || !currentUser.getYearLevel().canAccess(subject.getYearLevel())))) {
             throw new AccountNotVerifiedException(
                     HttpStatus.FORBIDDEN.value(),
                     "Student cannot access this subject",
@@ -190,7 +258,10 @@ public class LearningMaterialServiceImpl implements LearningMaterialService {
                 material.getId(),
                 material.getOrderIndex(),
                 material.getSubject().getId(),
-                material.getTitle()
+                material.getTitle(),
+                material.isApproved(),
+                material.getCreatedBy() == null ? null : material.getCreatedBy().getId(),
+                material.getCreatedBy() == null ? null : material.getCreatedBy().getFullName()
         );
     }
 

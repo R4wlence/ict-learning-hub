@@ -3,6 +3,7 @@ package com.ctu.ictlearninghub.auth.service.m3service.m3impl;
 import com.ctu.ictlearninghub.auth.dto.m3dto.ProgressResponse;
 import com.ctu.ictlearninghub.auth.dto.m3dto.ProgressUpdateRequest;
 import com.ctu.ictlearninghub.auth.entity.authentity.User;
+import com.ctu.ictlearninghub.auth.entity.enums.Role;
 import com.ctu.ictlearninghub.auth.entity.m2entity.LearningMaterial;
 import com.ctu.ictlearninghub.auth.entity.m3entity.StudentProgress;
 import com.ctu.ictlearninghub.auth.repository.m2repo.LearningMaterialRepository;
@@ -106,6 +107,8 @@ public class ProgressServiceImpl implements ProgressService {
 
     private void validateMaterialAccess(User user, LearningMaterial material){
         if (user == null
+                || user.getRole() != Role.STUDENT
+                || user.getYearLevel() == null
                 || material.getSubject() == null
                 || !user.getYearLevel().canAccess(material.getSubject().getYearLevel())) {
             throw new AccountNotVerifiedException(
@@ -117,7 +120,7 @@ public class ProgressServiceImpl implements ProgressService {
     }
 
     private LearningMaterial findMaterial(Long materialId) {
-        return lmRepo.findById(materialId)
+        return lmRepo.findByIdAndApprovedTrue(materialId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         HttpStatus.NOT_FOUND.value(),
                         "Learning material not found",

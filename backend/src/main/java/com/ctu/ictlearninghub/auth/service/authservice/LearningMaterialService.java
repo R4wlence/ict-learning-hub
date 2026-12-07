@@ -11,6 +11,11 @@ public interface LearningMaterialService {
     List<MaterialResponse> getMaterialsBySubject(Long subjectId, User currentUser);
     MaterialResponse getMaterialById(Long id, User currentUser);
     MaterialResponse createMaterial(MaterialRequest request);
+    MaterialResponse submitMaterial(MaterialRequest request, User teacher);
+    List<MaterialResponse> getPendingMaterials();
+    List<MaterialResponse> getSubmittedMaterials(User teacher);
+    MaterialResponse approveMaterial(Long id);
+    void rejectPendingMaterial(Long id);
     MaterialResponse updateMaterial(Long id, MaterialRequest request);
     void deleteMaterial(Long id);
     Resource getDownloadableFile(Long id, User currentUser);

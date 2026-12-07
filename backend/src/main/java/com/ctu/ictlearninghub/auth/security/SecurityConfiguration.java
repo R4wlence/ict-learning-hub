@@ -60,6 +60,7 @@ public class SecurityConfiguration {
                         }))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login",
+                                "/api/auth/teacher/register", "/api/auth/teacher/login",
                                 "/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/verify").permitAll()
                         .requestMatchers("/uploads/profile-pictures/**").permitAll()

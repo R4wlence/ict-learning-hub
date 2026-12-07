@@ -9,6 +9,7 @@ import com.ctu.ictlearninghub.auth.dto.authdto.RegisterResponse;
 import com.ctu.ictlearninghub.auth.dto.authdto.ResetPasswordRequest;
 import com.ctu.ictlearninghub.auth.dto.authdto.UpdateProfilePictureRequest;
 import com.ctu.ictlearninghub.auth.dto.authdto.UserResponse;
+import com.ctu.ictlearninghub.auth.dto.authdto.TeacherRegisterRequest;
 import com.ctu.ictlearninghub.auth.entity.authentity.User;
 import com.ctu.ictlearninghub.auth.service.authservice.AuthService;
 import jakarta.validation.Valid;
@@ -43,6 +44,11 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
     }
 
+    @PostMapping("/teacher/register")
+    public ResponseEntity<RegisterResponse> registerTeacher(@Valid @RequestBody TeacherRegisterRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.registerTeacher(request));
+    }
+
     @GetMapping("/verify")
     public MessageResponse verifyAccount(@RequestParam String token) {
         return authService.verifyAccount(token);
@@ -51,6 +57,11 @@ public class AuthController {
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
+    }
+
+    @PostMapping("/teacher/login")
+    public AuthResponse loginTeacher(@Valid @RequestBody LoginRequest request) {
+        return authService.loginTeacher(request);
     }
 
     @PostMapping("/logout")

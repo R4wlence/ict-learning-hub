@@ -88,7 +88,7 @@ public class DashboardServiceImpl implements DashboardService {
                 student.getFullName(),
                 student.getYearLevel(),
                 subjectRepository.countByYearLevelIn(accessibleLevels),
-                materialRepository.countBySubject_YearLevelIn(accessibleLevels),
+                materialRepository.countBySubject_YearLevelInAndApprovedTrue(accessibleLevels),
                 progressRepository.countByUser_IdAndCompletedAtIsNotNull(student.getId()),
                 quizAttemptRepository.countByUser_Id(student.getId()),
                 announcements

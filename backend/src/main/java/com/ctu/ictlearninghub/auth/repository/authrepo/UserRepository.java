@@ -14,6 +14,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmailIgnoreCase(String email);
     boolean existsByStudentId(String studentId);
 
+    @Query("select user from User user where user.studentId = :studentId and user.role = :role and user.isVerified = true")
+    Optional<User> findVerifiedStudentByStudentId(@Param("studentId") String studentId, @Param("role") Role role);
+
     @Query("select user from User user where user.role = :role and user.isVerified = false order by user.createdAt")
     List<User> findUnverifiedUsersByRole(@Param("role") Role role);
 

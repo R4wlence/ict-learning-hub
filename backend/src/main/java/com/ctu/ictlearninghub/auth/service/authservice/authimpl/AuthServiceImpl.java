@@ -9,6 +9,8 @@ import com.ctu.ictlearninghub.auth.dto.authdto.RegisterResponse;
 import com.ctu.ictlearninghub.auth.dto.authdto.ResetPasswordRequest;
 import com.ctu.ictlearninghub.auth.dto.authdto.StudentVerificationResponse;
 import com.ctu.ictlearninghub.auth.dto.authdto.UserResponse;
+import com.ctu.ictlearninghub.auth.dto.authdto.TeacherRegisterRequest;
+import com.ctu.ictlearninghub.auth.dto.authdto.TeacherVerificationResponse;
 import com.ctu.ictlearninghub.auth.service.authservice.ProfilePictureStorageService;
 import com.ctu.ictlearninghub.auth.entity.authentity.BlacklistedToken;
 import com.ctu.ictlearninghub.auth.entity.authentity.User;
@@ -117,6 +119,36 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
+    public RegisterResponse registerTeacher(TeacherRegisterRequest request) {
+        if (request == null || request.getFullName() == null || request.getFullName().isBlank()
+                || request.getEmail() == null || request.getEmail().isBlank()
+                || request.getPassword() == null || request.getPassword().isBlank()
+                || request.getPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException(HttpStatus.BAD_REQUEST.value(), "All required fields must be valid",
+                    Collections.emptyMap());
+        }
+
+        String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
+        if (userRepository.existsByEmailIgnoreCase(email)) {
+            throw new DuplicateAccountException(HttpStatus.CONFLICT.value(), "An account with those details already exists",
+                    Collections.emptyMap());
+        }
+
+        User user = new User();
+        user.setFullName(request.getFullName().trim());
+        user.setEmail(email);
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRole(Role.TEACHER);
+        user.setYearLevel(null);
+        user.setVerified(false);
+        user = userRepository.save(user);
+
+        return new RegisterResponse(user,
+                "Registration submitted. An administrator will review and activate your teacher account.");
+    }
+
+    @Override
+    @Transactional
     public MessageResponse verifyAccount(String token) {
         VerificationToken verificationToken = findUsableToken(token, TokenType.ACCOUNT_VERIFICATION);
         verificationToken.setUsed(true);
@@ -130,9 +162,20 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
+        return authenticate(request, false);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AuthResponse loginTeacher(LoginRequest request) {
+        return authenticate(request, true);
+    }
+
+    private AuthResponse authenticate(LoginRequest request, boolean teacherLogin) {
         String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
         Optional<User> candidate = userRepository.findByEmailIgnoreCase(email);
-        if (candidate.isEmpty() || !passwordEncoder.matches(request.getPassword(), candidate.get().getPassword())) {
+        if (candidate.isEmpty() || !passwordEncoder.matches(request.getPassword(), candidate.get().getPassword())
+                || (teacherLogin != (candidate.get().getRole() == Role.TEACHER))) {
             throw new InvalidCredentialsException(HttpStatus.UNAUTHORIZED.value(), "Invalid email or password",
                     Collections.emptyMap());
         }
@@ -197,6 +240,14 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<TeacherVerificationResponse> getPendingTeachers() {
+        return userRepository.findUnverifiedUsersByRole(Role.TEACHER).stream()
+                .map(this::toTeacherVerificationResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<StudentVerificationResponse> searchStudents(String query) {
         if (query == null || query.trim().isBlank()) {
             return List.of();
@@ -222,6 +273,19 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
+    public TeacherVerificationResponse verifyTeacherByAdmin(long teacherId) {
+        User teacher = userRepository.findById(teacherId)
+                .filter(user -> user.getRole() == Role.TEACHER)
+                .orElseThrow(() -> new ResourceNotFoundException(HttpStatus.NOT_FOUND.value(),
+                        "Teacher not found", Collections.emptyMap()));
+        teacher.setVerified(true);
+        userRepository.save(teacher);
+        tokenRepository.deleteAllByUserIdAndTokenType(teacher, TokenType.ACCOUNT_VERIFICATION);
+        return toTeacherVerificationResponse(teacher);
+    }
+
+    @Override
+    @Transactional
     public void removePendingStudent(long studentId) {
         User student = userRepository.findById(studentId)
                 .filter(user -> user.getRole() == Role.STUDENT && !user.isVerified())
@@ -229,6 +293,17 @@ public class AuthServiceImpl implements AuthService {
                         "Pending student not found", Collections.emptyMap()));
         tokenRepository.deleteAllByUserId(student);
         userRepository.delete(student);
+    }
+
+    @Override
+    @Transactional
+    public void removePendingTeacher(long teacherId) {
+        User teacher = userRepository.findById(teacherId)
+                .filter(user -> user.getRole() == Role.TEACHER && !user.isVerified())
+                .orElseThrow(() -> new ResourceNotFoundException(HttpStatus.NOT_FOUND.value(),
+                        "Pending teacher not found", Collections.emptyMap()));
+        tokenRepository.deleteAllByUserId(teacher);
+        userRepository.delete(teacher);
     }
 
     @Override
@@ -261,6 +336,10 @@ public class AuthServiceImpl implements AuthService {
     private StudentVerificationResponse toStudentVerificationResponse(User user) {
         return new StudentVerificationResponse(user.getId(), user.getFullName(), user.getStudentId(),
                 user.getEmail(), user.getYearLevel(), user.isVerified());
+    }
+
+    private TeacherVerificationResponse toTeacherVerificationResponse(User user) {
+        return new TeacherVerificationResponse(user.getId(), user.getFullName(), user.getEmail(), user.isVerified());
     }
 
     private void validateRegistration(RegisterRequest request) {

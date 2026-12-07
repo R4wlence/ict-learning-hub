@@ -1,5 +1,6 @@
 package com.ctu.ictlearninghub.auth.entity.m2entity;
 
+import com.ctu.ictlearninghub.auth.entity.authentity.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -25,6 +26,10 @@ public class LearningMaterial {
     @JoinColumn(name = "subject_id", nullable = false)
     private Subject subject;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by_user_id")
+    private User createdBy;
+
     @Column(columnDefinition = "TEXT")
     private String contentBody;
 
@@ -36,6 +41,9 @@ public class LearningMaterial {
 
     @Column(nullable = false)
     private boolean allowDownload = false;
+
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean approved = true;
 
     @Column(nullable = false)
     private Integer orderIndex;
@@ -88,6 +96,22 @@ public class LearningMaterial {
 
     public boolean isAllowDownload() {
         return allowDownload;
+    }
+
+    public boolean isApproved() {
+        return approved;
+    }
+
+    public void setApproved(boolean approved) {
+        this.approved = approved;
+    }
+
+    public User getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(User createdBy) {
+        this.createdBy = createdBy;
     }
 
     public void setAllowDownload(boolean allowDownload) {
